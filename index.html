@@ -104,6 +104,7 @@
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.19.0/lib/msal-browser.min.js"></script>
 <script>
+const APP_VERSION = "2026-08-22.1"; // bump this each time a new index.html is shipped, so we can confirm which build is live
 const COLORS = [
   { name: "Black", hex: "#1A1A1A" },
   { name: "White", hex: "#FFFFFF", border: true },
@@ -211,10 +212,20 @@ async function initOneDrive() {
   }
 }
 
+// We deliberately use a regular, ordinary OneDrive folder rather than
+// Microsoft's "AppFolder" preview feature — that preview feature returns a
+// permanent "Database Is Read Only" error on some accounts (confirmed via
+// Microsoft's own Graph Explorer, independent of this app), while plain
+// folders work reliably. Functionally this behaves the same for the user:
+// closet case only ever reads/writes within its one named folder.
+const ONEDRIVE_SCOPES = ["Files.ReadWrite"];
+const ONEDRIVE_FOLDER_NAME = "Closet Case Photos";
+let oneDriveFolderReady = false;
+
 async function connectOneDrive() {
   if (!msalInstance) { showToast("OneDrive isn't ready yet — try again in a moment"); return; }
   try {
-    await msalInstance.loginRedirect({ scopes: ["Files.ReadWrite.AppFolder"] });
+    await msalInstance.loginRedirect({ scopes: ONEDRIVE_SCOPES });
   } catch (err) {
     showToast("OneDrive sign-in failed: " + (err && err.message ? err.message : "unknown error"));
   }
@@ -224,34 +235,129 @@ async function getOneDriveToken() {
   const account = msalInstance.getActiveAccount();
   if (!account) throw new Error("not signed in");
   try {
-    const result = await msalInstance.acquireTokenSilent({ scopes: ["Files.ReadWrite.AppFolder"], account });
+    const result = await msalInstance.acquireTokenSilent({ scopes: ONEDRIVE_SCOPES, account });
     return result.accessToken;
   } catch (err) {
-    await msalInstance.acquireTokenRedirect({ scopes: ["Files.ReadWrite.AppFolder"] });
+    await msalInstance.acquireTokenRedirect({ scopes: ONEDRIVE_SCOPES });
     throw err; // page will redirect; this line won't really be reached
   }
 }
 
+async function describeGraphError(res) {
+  try {
+    const body = await res.json();
+    return (body && body.error && body.error.message) ? body.error.message : JSON.stringify(body);
+  } catch {
+    return "(no error details returned, status " + res.status + ")";
+  }
+}
+
+// Confirms the "Closet Case Photos" folder exists in the user's regular
+// OneDrive, creating it on first use. Cached for the session once confirmed.
+async function ensureOneDriveFolder() {
+  if (oneDriveFolderReady) return;
+  const token = await getOneDriveToken();
+  const checkRes = await fetch(
+    "https://graph.microsoft.com/v1.0/me/drive/root:/" + encodeURIComponent(ONEDRIVE_FOLDER_NAME),
+    { headers: { Authorization: "Bearer " + token } }
+  );
+  if (checkRes.status === 200) { oneDriveFolderReady = true; return; }
+  if (checkRes.status === 404) {
+    const createRes = await fetch("https://graph.microsoft.com/v1.0/me/drive/root/children", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ name: ONEDRIVE_FOLDER_NAME, folder: {}, "@microsoft.graph.conflictBehavior": "fail" }),
+    });
+    if (!createRes.ok && createRes.status !== 409) { // 409 = already exists, fine
+      throw new Error("Could not create OneDrive folder: " + (await describeGraphError(createRes)));
+    }
+    oneDriveFolderReady = true;
+    return;
+  }
+  throw new Error("Could not access OneDrive folder: " + (await describeGraphError(checkRes)));
+}
+
+function dataUrlToBlob(dataUrl) {
+  const [meta, b64] = dataUrl.split(",");
+  const mime = meta.match(/data:(.*?);base64/)[1];
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
+async function uploadPhotoToOneDrive(dataUrl, filename) {
+  await ensureOneDriveFolder();
+  const token = await getOneDriveToken();
+  const blob = dataUrlToBlob(dataUrl);
+  const path = ONEDRIVE_FOLDER_NAME + "/" + filename;
+  const res = await fetch(
+    "https://graph.microsoft.com/v1.0/me/drive/root:/" + path.split("/").map(encodeURIComponent).join("/") + ":/content",
+    { method: "PUT", headers: { Authorization: "Bearer " + token, "Content-Type": blob.type || "image/jpeg" }, body: blob }
+  );
+  if (!res.ok) throw new Error("Upload failed: " + (await describeGraphError(res)));
+  const json = await res.json();
+  return { oneDriveId: json.id, name: json.name };
+}
+
+const downloadUrlCache = new Map(); // oneDriveId -> { url, expires }
+
+async function getOneDriveDownloadUrl(oneDriveId) {
+  const cached = downloadUrlCache.get(oneDriveId);
+  if (cached && cached.expires > Date.now()) return cached.url;
+  const token = await getOneDriveToken();
+  const res = await fetch(
+    "https://graph.microsoft.com/v1.0/me/drive/items/" + oneDriveId + "?select=@microsoft.graph.downloadUrl",
+    { headers: { Authorization: "Bearer " + token } }
+  );
+  if (!res.ok) throw new Error("Could not fetch photo: " + (await describeGraphError(res)));
+  const json = await res.json();
+  const url = json["@microsoft.graph.downloadUrl"];
+  downloadUrlCache.set(oneDriveId, { url, expires: Date.now() + 45 * 60 * 1000 });
+  return url;
+}
+
+// Uploads any plain-base64 photo entries on this item to OneDrive, replacing
+// them with { oneDriveId, name } references. On any failure, that entry is
+// simply left as-is (base64, still fully usable) — nothing is ever dropped.
+async function migratePhotosForItem(item) {
+  if (!state.oneDriveAccount || !item.photos || !item.photos.length) return item;
+  for (let i = 0; i < item.photos.length; i++) {
+    const p = item.photos[i];
+    if (typeof p !== "string") continue; // already migrated
+    try {
+      const filename = item.id + "-" + i + "-" + Date.now() + ".jpg";
+      item.photos[i] = await uploadPhotoToOneDrive(p, filename);
+    } catch (err) {
+      console.error("Photo upload failed, keeping local copy:", err);
+    }
+  }
+  return item;
+}
+
 async function testOneDriveConnection() {
   try {
-    const token = await getOneDriveToken();
-    const res = await fetch("https://graph.microsoft.com/v1.0/me/drive/special/approot", {
-      headers: { Authorization: "Bearer " + token },
-    });
-    if (res.ok) {
-      showToast("OneDrive connected");
-    } else {
-      let detail = "";
-      try {
-        const body = await res.json();
-        detail = (body && body.error && body.error.message) ? body.error.message : JSON.stringify(body);
-      } catch { detail = "(no error details returned)"; }
-      console.error("OneDrive test call failed:", res.status, detail);
-      alert("OneDrive test failed (" + res.status + "):\n\n" + detail);
-    }
+    await ensureOneDriveFolder();
+    showToast("OneDrive connected");
   } catch (err) {
-    showToast("OneDrive connection test failed: " + (err && err.message ? err.message : "unknown error"));
+    console.error("OneDrive test failed:", err);
+    alert("OneDrive test failed:\n\n" + (err && err.message ? err.message : "unknown error"));
   }
+}
+
+async function migrateAllPhotosToOneDrive() {
+  if (!state.oneDriveAccount) { showToast("Connect OneDrive first"); return; }
+  const needsMigration = state.items.filter(it => it.photos && it.photos.some(p => typeof p === "string"));
+  if (!needsMigration.length) { showToast("Everything is already on OneDrive"); return; }
+  showToast("Migrating " + needsMigration.length + " item(s) to OneDrive…");
+  for (const item of needsMigration) {
+    await migratePhotosForItem(item);
+    store.set("item:" + item.id, JSON.stringify(item));
+    const idx = state.items.findIndex(i => i.id === item.id);
+    if (idx >= 0) state.items[idx] = item;
+  }
+  showToast("Migration complete");
+  render();
 }
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -300,7 +406,7 @@ function loadAll() {
 
 function saveTaxonomy() { store.set("taxonomy", JSON.stringify(state.taxonomy)); }
 
-function saveItem(item) {
+function persistItem(item) {
   store.set("item:" + item.id, JSON.stringify(item));
   const idx = state.items.findIndex(i => i.id === item.id);
   if (idx >= 0) state.items[idx] = item; else state.items.unshift(item);
@@ -310,7 +416,21 @@ function saveItem(item) {
   if (item.subcategory && !state.taxonomy.subcategories.includes(item.subcategory)) { state.taxonomy.subcategories.push(item.subcategory); changed = true; }
   if (item.brand && !state.taxonomy.brands.includes(item.brand)) { state.taxonomy.brands.push(item.brand); changed = true; }
   if (changed) saveTaxonomy();
+}
+
+function saveItem(item) {
+  persistItem(item); // save immediately with whatever we have — never block on network
   showToast("Saved");
+
+  if (state.oneDriveAccount && item.photos && item.photos.some(p => typeof p === "string")) {
+    migratePhotosForItem(item).then(updated => {
+      persistItem(updated);
+      if (state.view === "detail" && state.activeItem && state.activeItem.id === updated.id) {
+        state.activeItem = updated;
+      }
+      render();
+    });
+  }
 }
 
 function deleteItem(id) {
@@ -352,6 +472,31 @@ function compressImage(file, maxDim, quality) {
 }
 
 function esc(s) { return (s || "").toString().replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+// A photo entry is EITHER a plain base64 string (shows immediately) OR an
+// object { oneDriveId, name } (needs an async fetch — starts blank/transparent
+// and gets its real src filled in by resolveOneDrivePhotos() after render).
+function photoImgTag(entry, extraAttrs) {
+  extraAttrs = extraAttrs || "";
+  if (!entry) return "";
+  if (typeof entry === "string") return `<img src="${entry}" ${extraAttrs}/>`;
+  if (entry.oneDriveId) return `<img data-od-id="${esc(entry.oneDriveId)}" ${extraAttrs}/>`;
+  return "";
+}
+
+async function resolveOneDrivePhotos(root) {
+  root = root || document;
+  const imgs = Array.from(root.querySelectorAll("img[data-od-id]"));
+  await Promise.all(imgs.map(async (img) => {
+    const id = img.dataset.odId;
+    try {
+      img.src = await getOneDriveDownloadUrl(id);
+    } catch (err) {
+      console.error("Could not load OneDrive photo:", err);
+    }
+  }));
+}
+
 function swatchHtml(name, size) {
   const c = COLORS.find(x => x.name === name);
   if (!c) return "";
@@ -384,7 +529,9 @@ function render() {
   else if (state.view === "detail") app.innerHTML = renderDetail();
   else if (state.view === "form") app.innerHTML = renderForm();
   attachHandlers();
-  if (state.view === "browse") matchGridRowHeights();
+  resolveOneDrivePhotos(app).then(() => {
+    if (state.view === "browse") matchGridRowHeights();
+  });
 }
 
 // Shows the full, uncropped photo for each item. Rows are matched to their
@@ -452,7 +599,7 @@ function renderBrowse() {
   const colorOptions = COLORS.map(c => `<option value="${esc(c.name)}" ${state.filterColor===c.name?'selected':''}>${esc(c.name)}</option>`).join("");
   const cardsHtml = items.length ? `<div class="grid">${items.map(it => `
       <div class="card" data-open="${it.id}">
-        <div class="photo">${it.photos && it.photos[0] ? `<img src="${it.photos[0]}" />` : `<span style="color:var(--muted);opacity:.4;font-size:24px;">&#128247;</span>`}</div>
+        <div class="photo">${it.photos && it.photos[0] ? photoImgTag(it.photos[0]) : `<span style="color:var(--muted);opacity:.4;font-size:24px;">&#128247;</span>`}</div>
         <div class="info">
           <div class="cat">${esc(it.subcategory || it.category || "Uncategorized")}</div>
           <div class="brand">${esc(it.brand || "Untitled")}</div>
@@ -484,7 +631,9 @@ function renderBrowse() {
       <button id="import-btn">&#8679; IMPORT</button>
       <input type="file" id="import-file" accept="application/json" hidden />
       <button id="onedrive-btn">${state.oneDriveAccount ? "&#9989; ONEDRIVE CONNECTED" : "&#9729; CONNECT ONEDRIVE"}</button>
+      ${state.oneDriveAccount ? `<button id="migrate-btn">&#8593; MIGRATE PHOTOS</button>` : ""}
     </div>
+    <div style="position:fixed;bottom:4px;left:8px;font-size:9px;color:var(--muted);opacity:0.5;z-index:5;">v${APP_VERSION}</div>
   `;
 }
 
@@ -498,8 +647,8 @@ function renderDetail() {
         <button class="save-btn" id="edit-btn">Edit</button>
       </div>
     </div>
-    <div class="detail-photo" ${it.photos && it.photos[0] ? `id="detail-photo-zoom"` : ""}>${it.photos && it.photos[0] ? `<img src="${it.photos[0]}"/>` : `<span style="color:var(--muted);font-size:36px;">&#128247;</span>`}</div>
-    ${it.photos && it.photos.length>1 ? `<div class="detail-thumbs">${it.photos.map(p=>`<img src="${p}"/>`).join("")}</div>` : ""}
+    <div class="detail-photo" ${it.photos && it.photos[0] ? `id="detail-photo-zoom"` : ""}>${it.photos && it.photos[0] ? photoImgTag(it.photos[0]) : `<span style="color:var(--muted);font-size:36px;">&#128247;</span>`}</div>
+    ${it.photos && it.photos.length>1 ? `<div class="detail-thumbs">${it.photos.map(p=>photoImgTag(p)).join("")}</div>` : ""}
     <div class="detail-body">
       <div class="detail-cat">${esc(it.category)}${it.subcategory?` · ${esc(it.subcategory)}`:''}</div>
       <div class="detail-brand">${esc(it.brand || "Untitled item")}</div>
@@ -519,8 +668,7 @@ function renderForm() {
   const catOptions = `<option value="">Select category</option>` + state.taxonomy.categories.map(c=>`<option value="${esc(c)}" ${f.category===c?'selected':''}>${esc(c)}</option>`).join("");
   const subOptions = `<option value="">Select type</option>` + state.taxonomy.subcategories.map(c=>`<option value="${esc(c)}" ${f.subcategory===c?'selected':''}>${esc(c)}</option>`).join("");
   const photosHtml = (f.photos||[]).map((p,i)=>`
-      <div class="photo-thumb"><img src="${p}"/><button class="rm" data-rmphoto="${i}">&times;</button></div>
-    `).join("") + `<div class="photo-add" id="photo-add-btn">+</div><input type="file" id="photo-input" accept="image/*" multiple hidden />`;
+      <div class="photo-thumb">${photoImgTag(p)}<button class="rm" data-rmphoto="${i}">&times;</button></div>`).join("") + `<div class="photo-add" id="photo-add-btn">+</div><input type="file" id="photo-input" accept="image/*" multiple hidden />`;
   const fabricHtml = (f.fabric||[]).map((row,i)=>`
       <div class="fabric-row">
         <input type="text" placeholder="Material (e.g. Wool)" data-fabric-material="${i}" value="${esc(row.material)}" />
@@ -586,6 +734,8 @@ function attachHandlers() {
         connectOneDrive();
       }
     };
+    const migrateBtn = document.getElementById("migrate-btn");
+    if (migrateBtn) migrateBtn.onclick = migrateAllPhotosToOneDrive;
   } else if (state.view === "detail") {
     document.getElementById("theme-toggle-detail").onclick = toggleDark;
     document.getElementById("back-btn").onclick = () => { state.view = "browse"; render(); };
@@ -594,7 +744,9 @@ function attachHandlers() {
       zoomEl.onclick = () => {
         const overlay = document.createElement("div");
         overlay.className = "zoom-overlay";
-        overlay.innerHTML = `<img src="${state.activeItem.photos[0]}"/><button class="zoom-close">&times;</button>`;
+        const shownImg = zoomEl.querySelector("img");
+        const src = shownImg && shownImg.src ? shownImg.src : "";
+        overlay.innerHTML = `<img src="${src}"/><button class="zoom-close">&times;</button>`;
         overlay.onclick = () => overlay.remove();
         document.body.appendChild(overlay);
       };
