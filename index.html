@@ -15,7 +15,7 @@
   html, body { margin: 0; padding: 0; }
   body {
     color-scheme: light;
-    --bg: #FFFFFF; --surface: #FFFFFF; --ink: #2B2B2B; --muted: #8A8A8A;
+    --bg: #FFFFFF; --surface: #FFFFFF; --ink: #2B2B2B; --muted: #6B6B6B;
     --line: #E5E5E5; --accent: #3B5998; --danger: #B5603E;
     background: var(--bg); min-height: 100vh; color: var(--ink);
     font-family: 'Inter', -apple-system, sans-serif; font-size: 15px;
@@ -29,14 +29,14 @@
   .header h1 { font-weight: 600; font-size: 22px; margin: 0; }
   .header-right { display: flex; align-items: center; gap: 12px; }
   .count { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-  .theme-toggle { background: none; border: 1px solid var(--line); border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer; }
-  .add-header-btn { background: var(--accent); border: none; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; font-size: 20px; line-height: 1; }
+  .theme-toggle { background: none; border: 1px solid var(--line); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer; }
+  .add-header-btn { background: var(--accent); border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; font-size: 20px; line-height: 1; }
   .warning-banner { margin: 0 20px 14px; padding: 10px 14px; border: 1px solid var(--danger); border-radius: 10px; font-size: 12px; color: var(--danger); line-height: 1.4; }
   .searchbar { margin: 0 20px 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding: 8px 2px; }
-  .searchbar input { border: none; outline: none; background: transparent; flex: 1; font-size: 14px; color: var(--ink); font-family: inherit; }
+  .searchbar input { border: none; outline: none; background: transparent; flex: 1; font-size: 16px; color: var(--ink); font-family: inherit; }
   .searchbar input::placeholder { color: var(--muted); }
   .filters { display: flex; gap: 8px; padding: 0 20px 18px; overflow-x: auto; }
-  .filters select { font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; background: transparent; border: 1px solid var(--line); border-radius: 20px; padding: 7px 12px; color: var(--ink); flex-shrink: 0; font-family: inherit; }
+  .filters select { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; background: transparent; border: 1px solid var(--line); border-radius: 20px; padding: 7px 12px; color: var(--ink); flex-shrink: 0; font-family: inherit; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .card { background: var(--bg); cursor: pointer; display: flex; flex-direction: column; }
   .card .photo { width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bg); padding: 12px 12px 0; }
@@ -60,7 +60,7 @@
   .field label { display: block; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
   .field input[type="text"], .field input[type="number"], .field select {
     width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--line); border-radius: 0;
-    padding: 9px 2px; font-size: 15px; color: var(--ink); font-family: inherit;
+    padding: 9px 2px; font-size: 16px; color: var(--ink); font-family: inherit;
   }
   .field input:focus, .field select:focus { outline: none; border-bottom: 1.5px solid var(--accent); }
   .color-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -69,15 +69,18 @@
   .fabric-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
   .fabric-row input[type="text"] { flex: 2; }
   .fabric-row input[type="number"] { flex: 1; }
-  .fabric-row button { background: none; border: none; color: var(--danger); padding: 6px; cursor: pointer; font-size: 15px; }
+  .fabric-row button { background: none; border: none; color: var(--danger); padding: 10px; cursor: pointer; font-size: 15px; }
   .addlink { background: none; border: none; color: var(--accent); font-weight: 600; font-size: 13px; padding: 6px 0; cursor: pointer; }
   .photo-upload { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
   .photo-thumb { position: relative; width: 84px; height: 84px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--line); }
   .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .photo-thumb .rm { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,0.6); border: none; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; font-size: 11px; }
+  .photo-thumb .rm { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.65); border: none; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; font-size: 16px; }
+  .photo-thumb .cover { position: absolute; bottom: 2px; left: 2px; background: rgba(0,0,0,0.65); border: none; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; font-size: 14px; }
+  .photo-thumb .covertag { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); color: #fff; font-size: 9px; letter-spacing: .08em; text-align: center; padding: 3px 0; text-transform: uppercase; }
   .photo-add { width: 84px; height: 84px; border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--muted); cursor: pointer; font-size: 22px; }
   .topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px; }
-  .icon-btn { background: none; border: 1px solid var(--line); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer; font-size: 16px; }
+  .icon-btn { background: none; border: 1px solid var(--line); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer; font-size: 16px; }
+  .save-btn[disabled] { opacity: .45; }
   .save-btn { background: var(--accent); color: #fff; border: none; border-radius: 20px; padding: 9px 20px; font-weight: 600; font-size: 13.5px; cursor: pointer; font-family: inherit; }
   .detail-photo { width: 100%; background: var(--bg); overflow: hidden; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 10px; cursor: zoom-in; }
   .detail-photo img { max-width: 100%; max-height: 70vh; display: block; }
@@ -85,7 +88,8 @@
   .zoom-overlay img { max-width: 96vw; max-height: 96vh; object-fit: contain; }
   .zoom-close { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.15); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; }
   .detail-thumbs { display: flex; gap: 8px; padding: 12px 20px; overflow-x: auto; }
-  .detail-thumbs img { width: 54px; height: 54px; object-fit: cover; border: 1px solid var(--line); }
+  .detail-thumbs img { width: 54px; height: 54px; object-fit: cover; border: 1px solid var(--line); cursor: pointer; }
+  .detail-thumbs img.sel { border: 2px solid var(--accent); }
   .detail-body { padding: 8px 20px 20px; }
   .detail-cat { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
   .detail-brand { font-size: 21px; font-weight: 700; margin-bottom: 18px; }
@@ -96,15 +100,19 @@
   .detail-actions button { flex: 1; border-radius: 24px; padding: 12px; font-weight: 600; font-size: 13px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; font-family: inherit; }
   .detail-actions button.danger { color: var(--danger); border-color: var(--danger); }
   .toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 18px; border-radius: 20px; font-size: 12px; z-index: 50; max-width: 90%; text-align: center; }
-  .footer-menu { display: flex; justify-content: center; gap: 24px; padding: 10px 20px 4px; }
-  .footer-menu button { background: none; border: none; color: var(--muted); font-size: 10.5px; letter-spacing: 0.06em; cursor: pointer; font-family: inherit; }
+  .footer-menu { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; padding: 10px 20px 4px; }
+  .footer-note { text-align: center; font-size: 10px; color: var(--muted); padding: 2px 20px 14px; letter-spacing: .03em; }
+  .reconnect-banner { margin: 0 20px 14px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 10px; font-size: 12px; line-height: 1.4; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+  .reconnect-banner button { background: var(--accent); color: #fff; border: none; border-radius: 16px; padding: 8px 14px; font-weight: 600; font-size: 12px; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+  .busy-note { font-size: 11px; color: var(--muted); padding-top: 6px; }
+  .footer-menu button { background: none; border: none; color: var(--muted); font-size: 10.5px; letter-spacing: 0.06em; cursor: pointer; font-family: inherit; padding: 8px 2px; }
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.19.0/lib/msal-browser.min.js"></script>
+<script src="msal-browser.min.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.19.0/lib/msal-browser.min.js';s.integrity='sha384-qs7M3Udxuqq/qWl4lNINBuEwFG4OHX8EPGXXvrX7lNDPbBe/2eqLs2kfPLjMlZJU';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
 <script>
-const APP_VERSION = "2026-08-22.1"; // bump this each time a new index.html is shipped, so we can confirm which build is live
+const APP_VERSION = "2026-11-28.1"; // bump this each time a new index.html is shipped, so we can confirm which build is live
 const COLORS = [
   { name: "Black", hex: "#1A1A1A" },
   { name: "White", hex: "#FFFFFF", border: true },
@@ -150,9 +158,22 @@ const DEFAULT_CATEGORIES = ["Coats / Jackets", "Pants", "Shirts", "Sweaters"];
 const DEFAULT_SUBCATEGORIES = ["Cardigan", "Crewneck", "Polo", "Turtleneck", "V-neck", "Vest"];
 
 // ---- storage (real browser localStorage — persists reliably, unlike the chat sandbox) ----
+let storageWarned = false;
 const store = {
-  get(key) { const v = localStorage.getItem(key); return v; },
-  set(key, value) { localStorage.setItem(key, value); },
+  get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } },
+  // Returns true on success. A failure (usually "storage full") is reported once
+  // per session in plain English instead of silently losing the save.
+  set(key, value) {
+    try { localStorage.setItem(key, value); return true; }
+    catch (e) {
+      console.error("Storage write failed:", e);
+      if (!storageWarned) {
+        storageWarned = true;
+        alert("closet case could not save to this device's storage (it may be full).\n\nYour last change was NOT saved. Please tap EXPORT BACKUP now, then remove some photos or free up space.");
+      }
+      return false;
+    }
+  },
   remove(key) { localStorage.removeItem(key); },
   listKeys(prefix) {
     const keys = [];
@@ -175,7 +196,15 @@ let state = {
   filterColor: "",
   dark: false,
   oneDriveAccount: null, // set once signed in; holds the account's display email
+  needsReconnect: false, // OneDrive sign-in expired; user must tap Reconnect
+  oneDriveStatus: "", // "", "ok", "offline", "error"
+  busyPhotos: 0, // photos currently being processed in the form
+  detailPhotoIdx: 0,
+  restoreScroll: null,
 };
+const SCHEMA_VERSION = 2;
+const PHOTO_MAX_DIM = 1200;
+const PHOTO_QUALITY = 0.65;
 
 // --- OneDrive connection (Stage 1: sign-in only) ---
 const MSAL_CONFIG = {
@@ -193,6 +222,10 @@ let msalInstance = null;
 
 async function initOneDrive() {
   try {
+    // msal-browser.min.js is hosted beside index.html; if that file is missing a
+    // CDN copy is loaded instead, so give it a few seconds to arrive.
+    for (let i = 0; i < 50 && typeof msal === "undefined"; i++) await new Promise(r => setTimeout(r, 100));
+    if (typeof msal === "undefined") throw new Error("sign-in library did not load");
     msalInstance = new msal.PublicClientApplication(MSAL_CONFIG);
     await msalInstance.initialize();
     const result = await msalInstance.handleRedirectPromise();
@@ -204,11 +237,12 @@ async function initOneDrive() {
       msalInstance.setActiveAccount(accounts[0]);
       state.oneDriveAccount = accounts[0].username;
       render();
-      testOneDriveConnection();
+      await checkOneDrive(false);
     }
   } catch (err) {
     console.error("OneDrive init error:", err);
-    showToast("OneDrive couldn't load: " + (err && err.message ? err.message : "unknown error"));
+    state.oneDriveStatus = navigator.onLine ? "error" : "offline";
+    if (state.view === "browse") render();
   }
 }
 
@@ -231,15 +265,37 @@ async function connectOneDrive() {
   }
 }
 
-async function getOneDriveToken() {
-  const account = msalInstance.getActiveAccount();
-  if (!account) throw new Error("not signed in");
+// One token request at a time (many photos ask at once). We NEVER redirect to
+// Microsoft on our own — that could throw away a half-entered form or land on an
+// error page while offline. If sign-in has expired we flag it and show a
+// "Reconnect" button instead.
+let tokenInFlight = null;
+function getOneDriveToken() {
+  if (tokenInFlight) return tokenInFlight;
+  tokenInFlight = (async () => {
+    const account = msalInstance && msalInstance.getActiveAccount();
+    if (!account) throw new Error("not signed in");
+    if (state.needsReconnect) throw new Error("OneDrive sign-in expired");
+    if (!navigator.onLine) throw new Error("offline");
+    try {
+      const result = await msalInstance.acquireTokenSilent({ scopes: ONEDRIVE_SCOPES, account });
+      return result.accessToken;
+    } catch (err) {
+      if (!navigator.onLine) throw new Error("offline");
+      state.needsReconnect = true;
+      if (state.view === "browse") render();
+      throw new Error("OneDrive sign-in expired");
+    }
+  })();
+  tokenInFlight.then(() => { tokenInFlight = null; }, () => { tokenInFlight = null; });
+  return tokenInFlight;
+}
+
+async function reconnectOneDrive() {
   try {
-    const result = await msalInstance.acquireTokenSilent({ scopes: ONEDRIVE_SCOPES, account });
-    return result.accessToken;
+    await msalInstance.acquireTokenRedirect({ scopes: ONEDRIVE_SCOPES, account: msalInstance.getActiveAccount() || undefined });
   } catch (err) {
-    await msalInstance.acquireTokenRedirect({ scopes: ONEDRIVE_SCOPES });
-    throw err; // page will redirect; this line won't really be reached
+    showToast("Could not start sign-in: " + (err && err.message ? err.message : "unknown error"));
   }
 }
 
@@ -297,10 +353,54 @@ async function uploadPhotoToOneDrive(dataUrl, filename) {
   );
   if (!res.ok) throw new Error("Upload failed: " + (await describeGraphError(res)));
   const json = await res.json();
-  return { oneDriveId: json.id, name: json.name };
+  const size = await imageSizeOf(dataUrl);
+  return { oneDriveId: json.id, name: json.name, w: size.w, h: size.h };
+}
+
+function imageSizeOf(dataUrl) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
+    img.onerror = () => resolve({ w: 0, h: 0 });
+    img.src = dataUrl;
+  });
+}
+
+async function deleteOneDrivePhoto(oneDriveId) {
+  // Best effort. OneDrive keeps deleted files in its Recycle Bin for a while.
+  try {
+    const token = await getOneDriveToken();
+    await fetch("https://graph.microsoft.com/v1.0/me/drive/items/" + encodeURIComponent(oneDriveId), {
+      method: "DELETE", headers: { Authorization: "Bearer " + token }
+    });
+    downloadUrlCache.delete(oneDriveId);
+  } catch (err) { console.error("Could not delete OneDrive photo:", err); }
 }
 
 const downloadUrlCache = new Map(); // oneDriveId -> { url, expires }
+
+// One folder listing fills the cache for every photo at once (instead of one
+// request per photo, which Microsoft may throttle with a large closet).
+let primeInFlight = null;
+function primeDownloadCache() {
+  if (primeInFlight) return primeInFlight;
+  primeInFlight = (async () => {
+    const token = await getOneDriveToken();
+    let url = "https://graph.microsoft.com/v1.0/me/drive/root:/" + encodeURIComponent(ONEDRIVE_FOLDER_NAME) + ":/children?$select=id,@microsoft.graph.downloadUrl&$top=200";
+    let pages = 0;
+    while (url && pages++ < 50) {
+      const res = await fetch(url, { headers: { Authorization: "Bearer " + token } });
+      if (!res.ok) break;
+      const json = await res.json();
+      (json.value || []).forEach(f => {
+        if (f["@microsoft.graph.downloadUrl"]) downloadUrlCache.set(f.id, { url: f["@microsoft.graph.downloadUrl"], expires: Date.now() + 45 * 60 * 1000 });
+      });
+      url = json["@odata.nextLink"];
+    }
+  })();
+  primeInFlight.then(() => { primeInFlight = null; }, () => { primeInFlight = null; });
+  return primeInFlight;
+}
 
 async function getOneDriveDownloadUrl(oneDriveId) {
   const cached = downloadUrlCache.get(oneDriveId);
@@ -317,48 +417,150 @@ async function getOneDriveDownloadUrl(oneDriveId) {
   return url;
 }
 
-// Uploads any plain-base64 photo entries on this item to OneDrive, replacing
-// them with { oneDriveId, name } references. On any failure, that entry is
-// simply left as-is (base64, still fully usable) — nothing is ever dropped.
-async function migratePhotosForItem(item) {
-  if (!state.oneDriveAccount || !item.photos || !item.photos.length) return item;
-  for (let i = 0; i < item.photos.length; i++) {
-    const p = item.photos[i];
-    if (typeof p !== "string") continue; // already migrated
-    try {
-      const filename = item.id + "-" + i + "-" + Date.now() + ".jpg";
-      item.photos[i] = await uploadPhotoToOneDrive(p, filename);
-    } catch (err) {
-      console.error("Photo upload failed, keeping local copy:", err);
-    }
-  }
-  return item;
+// ---- Photo upload queue -------------------------------------------------
+// Photos are first kept on the device as base64 text, then uploaded to OneDrive
+// by ONE worker at a time. The worker always re-reads the current item before it
+// writes, so a delete or edit made while an upload is running is never undone,
+// and a photo whose upload fails stays safely on the device and is retried later.
+let migrating = false, migrateAgain = false;
+
+function pendingPhotoCount() {
+  let n = 0;
+  state.items.forEach(it => (it.photos || []).forEach(p => { if (typeof p === "string") n++; }));
+  return n;
 }
 
-async function testOneDriveConnection() {
+async function runMigration(manual) {
+  if (!state.oneDriveAccount) { if (manual) showToast("Connect OneDrive first"); return; }
+  if (migrating) { migrateAgain = true; return; }
+  if (!pendingPhotoCount()) { if (manual) showToast("Everything is already on OneDrive"); return; }
+  if (!navigator.onLine) { if (manual) showToast("You're offline — photos will upload later"); return; }
+  migrating = true;
+  let done = 0, failed = 0, authProblem = false;
+  try {
+    do {
+      migrateAgain = false;
+      const ids = state.items.filter(it => (it.photos || []).some(p => typeof p === "string")).map(it => it.id);
+      for (const id of ids) {
+        const snapshot = state.items.find(i => i.id === id);
+        if (!snapshot) continue;
+        const originals = snapshot.photos.filter(p => typeof p === "string");
+        for (let n = 0; n < originals.length; n++) {
+          const p = originals[n];
+          try {
+            const ref = await uploadPhotoToOneDrive(p, id + "-" + Date.now() + "-" + n + ".jpg");
+            const cur = state.items.find(i => i.id === id);
+            const idx = cur ? cur.photos.indexOf(p) : -1;
+            if (idx < 0) { deleteOneDrivePhoto(ref.oneDriveId); continue; } // item or photo removed meanwhile
+            cur.photos[idx] = ref;
+            persistItem(cur);
+            done++;
+          } catch (err) {
+            failed++;
+            console.error("Photo upload failed, keeping local copy:", err);
+            if (state.needsReconnect || !navigator.onLine) { authProblem = true; break; }
+          }
+        }
+        if (authProblem) break;
+      }
+    } while (migrateAgain && !authProblem);
+  } finally { migrating = false; }
+  if (state.view !== "form") render();
+  if (failed) showToast(authProblem ? "OneDrive unavailable — photos will upload later" : failed + " photo(s) could not upload yet — will retry");
+  else if (done && manual) showToast("Uploaded " + done + " photo(s) to OneDrive");
+}
+
+async function checkOneDrive(manual) {
   try {
     await ensureOneDriveFolder();
-    showToast("OneDrive connected");
+    state.oneDriveStatus = "ok";
+    if (manual) showToast("OneDrive connected");
+    if (state.view !== "form") render();
+    await maybeRestoreFromOneDrive();
+    runMigration(false);
+    flushBackupIfDirty();
   } catch (err) {
-    console.error("OneDrive test failed:", err);
-    alert("OneDrive test failed:\n\n" + (err && err.message ? err.message : "unknown error"));
+    console.error("OneDrive check failed:", err);
+    state.oneDriveStatus = (!navigator.onLine || (err && err.message === "offline")) ? "offline" : "error";
+    if (state.view !== "form") render();
+    if (manual && !state.needsReconnect) alert("OneDrive check failed:\n\n" + (err && err.message ? err.message : "unknown error"));
+    else if (manual) showToast("OneDrive sign-in expired — tap Reconnect");
   }
 }
 
-async function migrateAllPhotosToOneDrive() {
-  if (!state.oneDriveAccount) { showToast("Connect OneDrive first"); return; }
-  const needsMigration = state.items.filter(it => it.photos && it.photos.some(p => typeof p === "string"));
-  if (!needsMigration.length) { showToast("Everything is already on OneDrive"); return; }
-  showToast("Migrating " + needsMigration.length + " item(s) to OneDrive…");
-  for (const item of needsMigration) {
-    await migratePhotosForItem(item);
-    store.set("item:" + item.id, JSON.stringify(item));
-    const idx = state.items.findIndex(i => i.id === item.id);
-    if (idx >= 0) state.items[idx] = item;
-  }
-  showToast("Migration complete");
-  render();
+// ---- Automatic backup & restore (one JSON file in the OneDrive folder) ----
+const BACKUP_FILENAME = "closet-case-backup-latest.json";
+let backupTimer = null, backupRunning = false;
+
+function backupPayload(stripLocalPhotos) {
+  const items = state.items.map(it => stripLocalPhotos ? Object.assign({}, it, { photos: (it.photos || []).filter(p => typeof p !== "string") }) : it);
+  return { exportedAt: new Date().toISOString(), schemaVersion: SCHEMA_VERSION, itemCount: items.length, taxonomy: state.taxonomy, items };
 }
+
+function scheduleBackup() {
+  try { localStorage.setItem("backup-dirty", "1"); } catch (e) {}
+  if (!state.oneDriveAccount) return;
+  clearTimeout(backupTimer);
+  backupTimer = setTimeout(runBackup, 3000);
+}
+
+async function runBackup() {
+  if (!state.oneDriveAccount || state.needsReconnect || !navigator.onLine) return;
+  // Never overwrite a good backup with an empty closet (e.g. right after Safari wiped the device).
+  if (!state.items.length) return;
+  if (backupRunning) { backupTimer = setTimeout(runBackup, 3000); return; }
+  backupRunning = true;
+  try {
+    await ensureOneDriveFolder();
+    const token = await getOneDriveToken();
+    const body = JSON.stringify(backupPayload(true));
+    const res = await fetch(
+      "https://graph.microsoft.com/v1.0/me/drive/root:/" + encodeURIComponent(ONEDRIVE_FOLDER_NAME) + "/" + encodeURIComponent(BACKUP_FILENAME) + ":/content",
+      { method: "PUT", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body }
+    );
+    if (!res.ok) throw new Error(await describeGraphError(res));
+    try { localStorage.removeItem("backup-dirty"); localStorage.setItem("last-backup", String(Date.now())); } catch (e) {}
+    if (state.view === "browse") render();
+  } catch (err) {
+    console.error("Automatic backup failed:", err);
+  } finally { backupRunning = false; }
+}
+
+function flushBackupIfDirty() {
+  let dirty = false;
+  try { dirty = localStorage.getItem("backup-dirty") === "1"; } catch (e) {}
+  if (dirty && state.items.length) { clearTimeout(backupTimer); runBackup(); }
+}
+
+let restoreOffered = false;
+async function maybeRestoreFromOneDrive() {
+  // Only when this device has NO items at all, and only once per launch.
+  if (state.items.length || restoreOffered) return;
+  restoreOffered = true;
+  try {
+    const token = await getOneDriveToken();
+    const meta = await fetch(
+      "https://graph.microsoft.com/v1.0/me/drive/root:/" + encodeURIComponent(ONEDRIVE_FOLDER_NAME) + "/" + encodeURIComponent(BACKUP_FILENAME) + "?select=@microsoft.graph.downloadUrl,lastModifiedDateTime",
+      { headers: { Authorization: "Bearer " + token } }
+    );
+    if (!meta.ok) return; // no backup yet — nothing to restore
+    const m = await meta.json();
+    const dl = m["@microsoft.graph.downloadUrl"];
+    if (!dl) return;
+    const parsed = await (await fetch(dl)).json();
+    const n = Array.isArray(parsed.items) ? parsed.items.length : 0;
+    if (!n) return;
+    const when = m.lastModifiedDateTime ? new Date(m.lastModifiedDateTime).toLocaleString() : "an earlier date";
+    if (confirm("This device has no closet items, but your OneDrive has an automatic backup of " + n + " item(s) from " + when + ".\n\nRestore it now?")) {
+      const result = applyImport(parsed);
+      showToast("Restored " + result.imported + " item(s) from OneDrive");
+      render();
+    }
+  } catch (err) { console.error("Restore check failed:", err); }
+}
+
+async function testOneDriveConnection() { return checkOneDrive(true); }
+async function migrateAllPhotosToOneDrive() { return runMigration(true); }
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
@@ -382,9 +584,46 @@ function mergeTaxonomy(incoming) {
   };
 }
 
+// Makes any record (stored, imported, or from an older version) safe to use.
+// Returns null if it can't possibly be an item.
+function normalizeItem(it) {
+  if (!it || typeof it !== "object" || typeof it.id !== "string" || !it.id) return null;
+  it.category = typeof it.category === "string" ? it.category : "";
+  it.subcategory = typeof it.subcategory === "string" ? it.subcategory : "";
+  it.brand = typeof it.brand === "string" ? it.brand : "";
+  it.size = typeof it.size === "string" ? it.size : "";
+  it.colors = Array.isArray(it.colors) ? it.colors.filter(c => typeof c === "string") : [];
+  it.fabric = Array.isArray(it.fabric) ? it.fabric.filter(f => f && typeof f === "object").map(f => ({ material: String(f.material || "") })) : [];
+  it.photos = Array.isArray(it.photos) ? it.photos.filter(p => (typeof p === "string" && p.indexOf("data:image/") === 0) || (p && typeof p === "object" && p.oneDriveId)) : [];
+  it.createdAt = Number(it.createdAt) || Date.now();
+  it.updatedAt = Number(it.updatedAt) || 0;
+  it.schemaVersion = SCHEMA_VERSION;
+  return it;
+}
+
+// Brand suggestions are rebuilt from the items themselves (ignoring upper/lower
+// case), so a typo disappears from the list once no item uses it.
+function rebuildBrands() {
+  const seen = new Map();
+  state.items.forEach(it => {
+    const b = (it.brand || "").trim();
+    if (b && !seen.has(b.toLowerCase())) seen.set(b.toLowerCase(), b);
+  });
+  state.taxonomy.brands = Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
+}
+
 function loadAll() {
   const keys = store.listKeys("item:");
-  state.items = keys.map(k => JSON.parse(store.get(k))).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  let unreadable = 0;
+  state.items = [];
+  keys.forEach(k => {
+    try {
+      const it = normalizeItem(JSON.parse(store.get(k)));
+      if (it) state.items.push(it); else unreadable++;
+    } catch (e) { unreadable++; console.error("Unreadable record " + k, e); }
+  });
+  state.items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (unreadable) setTimeout(() => showToast(unreadable + " unreadable record(s) were skipped (not deleted)"), 500);
 
   // One-time migration: earlier versions stored category as "Sweater" (singular);
   // the category list now uses "Sweaters" (plural) to match the other options.
@@ -394,11 +633,14 @@ function loadAll() {
     if (it.category !== before) store.set("item:" + it.id, JSON.stringify(it));
   });
 
-  const t = store.get("taxonomy");
-  if (t) {
-    state.taxonomy = mergeTaxonomy(JSON.parse(t));
-    saveTaxonomy();
-  }
+  try {
+    const t = store.get("taxonomy");
+    if (t) {
+      state.taxonomy = mergeTaxonomy(JSON.parse(t));
+      saveTaxonomy();
+    }
+  } catch (e) { console.error("Taxonomy unreadable, using defaults", e); }
+  rebuildBrands();
   const d = store.get("dark-mode");
   state.dark = d === null ? true : d === "true"; // defaults to dark mode until the user explicitly picks light
   document.body.classList.toggle("dark", state.dark);
@@ -407,36 +649,51 @@ function loadAll() {
 function saveTaxonomy() { store.set("taxonomy", JSON.stringify(state.taxonomy)); }
 
 function persistItem(item) {
-  store.set("item:" + item.id, JSON.stringify(item));
+  item.updatedAt = Date.now();
+  item.schemaVersion = SCHEMA_VERSION;
+  if (!store.set("item:" + item.id, JSON.stringify(item))) return false;
   const idx = state.items.findIndex(i => i.id === item.id);
   if (idx >= 0) state.items[idx] = item; else state.items.unshift(item);
 
   let changed = false;
   if (item.category && !state.taxonomy.categories.includes(item.category)) { state.taxonomy.categories.push(item.category); changed = true; }
   if (item.subcategory && !state.taxonomy.subcategories.includes(item.subcategory)) { state.taxonomy.subcategories.push(item.subcategory); changed = true; }
-  if (item.brand && !state.taxonomy.brands.includes(item.brand)) { state.taxonomy.brands.push(item.brand); changed = true; }
+  if (item.brand && !state.taxonomy.brands.some(b => b.toLowerCase() === item.brand.toLowerCase())) { state.taxonomy.brands.push(item.brand); changed = true; }
   if (changed) saveTaxonomy();
+  scheduleBackup();
+  return true;
 }
 
+// Returns true if saved. Tidies text, reuses an existing brand's spelling/case,
+// and removes OneDrive copies of any photos taken off the item.
 function saveItem(item) {
-  persistItem(item); // save immediately with whatever we have — never block on network
-  showToast("Saved");
-
-  if (state.oneDriveAccount && item.photos && item.photos.some(p => typeof p === "string")) {
-    migratePhotosForItem(item).then(updated => {
-      persistItem(updated);
-      if (state.view === "detail" && state.activeItem && state.activeItem.id === updated.id) {
-        state.activeItem = updated;
-      }
-      render();
-    });
+  item.brand = (item.brand || "").replace(/\s+/g, " ").trim();
+  item.size = (item.size || "").replace(/\s+/g, " ").trim();
+  item.fabric = (item.fabric || []).map(f => ({ material: (f.material || "").trim() })).filter(f => f.material);
+  if (item.brand) {
+    const existing = state.items.find(i => i.id !== item.id && (i.brand || "").toLowerCase() === item.brand.toLowerCase());
+    if (existing) item.brand = existing.brand;
   }
+  const prior = state.items.find(i => i.id === item.id);
+  const keptIds = new Set((item.photos || []).filter(p => typeof p !== "string").map(p => p.oneDriveId));
+  const removed = prior ? (prior.photos || []).filter(p => typeof p !== "string" && !keptIds.has(p.oneDriveId)) : [];
+
+  if (!persistItem(item)) return false; // storage failed — stay on the form, nothing lost
+  rebuildBrands(); saveTaxonomy();
+  showToast("Saved");
+  removed.forEach(p => deleteOneDrivePhoto(p.oneDriveId));
+  runMigration(false); // never blocks saving
+  return true;
 }
 
 function deleteItem(id) {
+  const it = state.items.find(i => i.id === id);
   store.remove("item:" + id);
   state.items = state.items.filter(i => i.id !== id);
+  rebuildBrands(); saveTaxonomy();
+  if (it) (it.photos || []).filter(p => typeof p !== "string").forEach(p => deleteOneDrivePhoto(p.oneDriveId));
   showToast("Deleted");
+  scheduleBackup();
 }
 
 let toastTimer = null;
@@ -460,7 +717,10 @@ function compressImage(file, maxDim, quality) {
         else if (height > maxDim) { width = Math.round(width * maxDim / height); height = maxDim; }
         const canvas = document.createElement("canvas");
         canvas.width = width; canvas.height = height;
-        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF"; // transparent areas become white instead of black
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
         resolve(canvas.toDataURL("image/jpeg", quality));
       };
       img.onerror = reject;
@@ -479,18 +739,29 @@ function esc(s) { return (s || "").toString().replace(/[&<>"']/g, c => ({"&":"&a
 function photoImgTag(entry, extraAttrs) {
   extraAttrs = extraAttrs || "";
   if (!entry) return "";
-  if (typeof entry === "string") return `<img src="${entry}" ${extraAttrs}/>`;
-  if (entry.oneDriveId) return `<img data-od-id="${esc(entry.oneDriveId)}" ${extraAttrs}/>`;
+  if (typeof entry === "string") return entry.indexOf("data:image/") === 0 ? `<img src="${esc(entry)}" ${extraAttrs}/>` : "";
+  if (entry.oneDriveId) return `<img data-od-id="${esc(entry.oneDriveId)}" ${entry.w ? `data-w="${+entry.w}" data-h="${+entry.h}"` : ""} ${extraAttrs}/>`;
   return "";
 }
 
 async function resolveOneDrivePhotos(root) {
   root = root || document;
   const imgs = Array.from(root.querySelectorAll("img[data-od-id]"));
+  if (!imgs.length) return;
+  const fresh = id => { const c = downloadUrlCache.get(id); return c && c.expires > Date.now(); };
+  if (imgs.some(img => !fresh(img.dataset.odId))) {
+    try { await primeDownloadCache(); } catch (err) { /* fall back to one-by-one below */ }
+  }
   await Promise.all(imgs.map(async (img) => {
     const id = img.dataset.odId;
     try {
       img.src = await getOneDriveDownloadUrl(id);
+      img.onerror = () => { // link may have expired — fetch a fresh one once
+        if (img.dataset.retried) return;
+        img.dataset.retried = "1";
+        downloadUrlCache.delete(id);
+        getOneDriveDownloadUrl(id).then(u => { img.src = u; }).catch(() => {});
+      };
     } catch (err) {
       console.error("Could not load OneDrive photo:", err);
     }
@@ -523,15 +794,34 @@ function colorBarsHtml(colorNames) {
   return `<div class="detail-row" style="display:block;"><span class="k">Colors</span></div><div class="color-bars">${bars}</div>`;
 }
 
+let lastView = null;
 function render() {
   const app = document.getElementById("app");
+  const viewChanged = lastView !== state.view;
   if (state.view === "browse") app.innerHTML = renderBrowse();
   else if (state.view === "detail") app.innerHTML = renderDetail();
   else if (state.view === "form") app.innerHTML = renderForm();
+  lastView = state.view;
   attachHandlers();
+  if (viewChanged) {
+    if (state.view === "browse" && state.restoreScroll != null) window.scrollTo(0, state.restoreScroll);
+    else window.scrollTo(0, 0);
+  }
   resolveOneDrivePhotos(app).then(() => {
     if (state.view === "browse") matchGridRowHeights();
   });
+  if (state.view === "browse") matchGridRowHeights(); // sizes from stored dimensions, before photos arrive
+}
+
+// Re-draws only the photo grid (used while typing in search, so the keyboard and
+// search box stay put and photos don't flicker).
+function renderGridOnly() {
+  const wrap = document.getElementById("grid-wrap");
+  if (!wrap) { render(); return; }
+  wrap.innerHTML = gridHtml();
+  attachCardHandlers();
+  resolveOneDrivePhotos(wrap).then(() => matchGridRowHeights());
+  matchGridRowHeights();
 }
 
 // Shows the full, uncropped photo for each item. Rows are matched to their
@@ -539,36 +829,41 @@ function render() {
 // beyond 102% of its own true resolution, so nothing goes soft to do it.
 function matchGridRowHeights() {
   const cards = Array.from(document.querySelectorAll(".grid .card"));
-  if (!cards.length) return;
+  if (!cards.length) return Promise.resolve();
   const cols = 2;
   const MAX_UPSCALE = 1.02;
   const BASELINE = 0.75;
 
   const photoEls = cards.map(c => c.querySelector(".photo"));
   const cardImgs = photoEls.map(p => p ? p.querySelector("img") : null);
-  const loaders = cardImgs.map(img => (img && !img.complete)
-    ? new Promise(res => { img.onload = res; img.onerror = res; })
+  // True size of a photo: from the loaded image, or the size saved with it.
+  const dims = img => {
+    if (!img) return null;
+    const w = img.naturalWidth || +img.dataset.w || 0, h = img.naturalHeight || +img.dataset.h || 0;
+    return (w > 0 && h > 0) ? { w, h } : null;
+  };
+  const loaders = cardImgs.map(img => (img && img.src && !img.complete)
+    ? new Promise(res => { img.addEventListener("load", res, { once: true }); img.addEventListener("error", res, { once: true }); })
     : Promise.resolve()
   );
 
-  Promise.all(loaders).then(() => {
+  const layout = () => {
     for (let i = 0; i < cards.length; i += cols) {
       const rowIdx = [];
       for (let j = i; j < Math.min(i + cols, cards.length); j++) {
-        const img = cardImgs[j];
-        if (img && img.naturalHeight > 0) rowIdx.push(j);
+        if (dims(cardImgs[j])) rowIdx.push(j);
       }
       if (!rowIdx.length) continue;
-      const target = Math.max(...rowIdx.map(j => cardImgs[j].naturalHeight * BASELINE));
+      const target = Math.max(...rowIdx.map(j => dims(cardImgs[j]).h * BASELINE));
       rowIdx.forEach(j => {
         const img = cardImgs[j];
         const photoEl = photoEls[j];
-        const aspect = img.naturalWidth / img.naturalHeight;
-        let h = Math.min(target, img.naturalHeight * MAX_UPSCALE);
+        const d = dims(img);
+        const aspect = d.w / d.h;
+        let h = Math.min(target, d.h * MAX_UPSCALE);
         let w = h * aspect;
         // Respect the column's real available width — recompute height from
-        // width if needed, so width and height are always scaled together
-        // and the browser's own max-width clamp never fights our height.
+        // width if needed, so width and height are always scaled together.
         const available = photoEl.clientWidth - 24; // minus left+right padding
         if (available > 0 && w > available) {
           w = available;
@@ -579,8 +874,23 @@ function matchGridRowHeights() {
         img.style.maxWidth = "none";
       });
     }
+  };
+  layout();
+  return Promise.all(loaders).then(layout).then(() => {
+    if (state.restoreScroll != null && state.view === "browse") {
+      window.scrollTo(0, state.restoreScroll);
+      state.restoreScroll = null;
+    }
   });
 }
+
+let resizeTimer = null;
+function onViewportChange() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (state.view === "browse") matchGridRowHeights(); }, 150);
+}
+window.addEventListener("resize", onViewportChange);
+window.addEventListener("orientationchange", onViewportChange);
 
 function filteredItems() {
   const q = state.query.trim().toLowerCase();
@@ -589,16 +899,14 @@ function filteredItems() {
     if (state.filterColor && !(it.colors || []).includes(state.filterColor)) return false;
     if (!q) return true;
     const hay = [it.brand, it.category, it.subcategory, it.size, ...(it.colors||[]), ...(it.fabric||[]).map(f=>f.material)].filter(Boolean).join(" ").toLowerCase();
-    return hay.includes(q);
+    return q.split(/\s+/).every(word => hay.includes(word)); // "navy wool cardigan" finds items matching all three words
   });
 }
 
-function renderBrowse() {
+function gridHtml() {
   const items = filteredItems();
-  const catOptions = state.taxonomy.categories.map(c => `<option value="${esc(c)}" ${state.filterCategory===c?'selected':''}>${esc(c)}</option>`).join("");
-  const colorOptions = COLORS.map(c => `<option value="${esc(c.name)}" ${state.filterColor===c.name?'selected':''}>${esc(c.name)}</option>`).join("");
-  const cardsHtml = items.length ? `<div class="grid">${items.map(it => `
-      <div class="card" data-open="${it.id}">
+  return items.length ? `<div class="grid">${items.map(it => `
+      <div class="card" data-open="${esc(it.id)}">
         <div class="photo">${it.photos && it.photos[0] ? photoImgTag(it.photos[0]) : `<span style="color:var(--muted);opacity:.4;font-size:24px;">&#128247;</span>`}</div>
         <div class="info">
           <div class="cat">${esc(it.subcategory || it.category || "Uncategorized")}</div>
@@ -607,6 +915,29 @@ function renderBrowse() {
         </div>
       </div>`).join("")}</div>`
     : `<div class="empty-state"><div class="title">${state.items.length===0?"Nothing catalogued yet":"No matches"}</div><div>${state.items.length===0?"Add your first item to get started.":"Try a different search or filter."}</div></div>`;
+}
+
+function backupNote() {
+  let last = 0;
+  try { last = +localStorage.getItem("last-backup") || 0; } catch (e) {}
+  if (!state.oneDriveAccount) return "Tip: connect OneDrive to turn on automatic backup";
+  if (!last) return "Automatic OneDrive backup: waiting for first save";
+  return "Last automatic OneDrive backup: " + new Date(last).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+function oneDriveButtonLabel() {
+  if (!state.oneDriveAccount) return "&#9729; CONNECT ONEDRIVE";
+  if (state.needsReconnect) return "&#9888; RECONNECT ONEDRIVE";
+  if (state.oneDriveStatus === "offline") return "&#9729; ONEDRIVE OFFLINE";
+  if (state.oneDriveStatus === "error") return "&#9888; ONEDRIVE PROBLEM — TAP TO CHECK";
+  if (state.oneDriveStatus === "ok") return "&#9989; ONEDRIVE CONNECTED";
+  return "&#9729; ONEDRIVE…";
+}
+
+function renderBrowse() {
+  const catOptions = state.taxonomy.categories.map(c => `<option value="${esc(c)}" ${state.filterCategory===c?'selected':''}>${esc(c)}</option>`).join("");
+  const colorOptions = COLORS.map(c => `<option value="${esc(c.name)}" ${state.filterColor===c.name?'selected':''}>${esc(c.name)}</option>`).join("");
+  const pending = pendingPhotoCount();
 
   return `
     <div class="header">
@@ -617,6 +948,7 @@ function renderBrowse() {
         <button class="add-header-btn" id="add-btn">+</button>
       </div>
     </div>
+    ${state.needsReconnect ? `<div class="reconnect-banner"><span>OneDrive needs you to sign in again. Your items are safe on this device.</span><button id="reconnect-btn">Reconnect</button></div>` : ""}
     <div class="searchbar">
       <span style="color:var(--muted)">&#128269;</span>
       <input id="search-input" placeholder="Search brand, color, fabric, size…" value="${esc(state.query)}" />
@@ -625,20 +957,23 @@ function renderBrowse() {
       <select id="filter-category"><option value="">All categories</option>${catOptions}</select>
       <select id="filter-color"><option value="">All colors</option>${colorOptions}</select>
     </div>
-    ${cardsHtml}
+    <div id="grid-wrap">${gridHtml()}</div>
     <div class="footer-menu">
       <button id="export-btn">&#8681; EXPORT BACKUP</button>
       <button id="import-btn">&#8679; IMPORT</button>
       <input type="file" id="import-file" accept="application/json" hidden />
-      <button id="onedrive-btn">${state.oneDriveAccount ? "&#9989; ONEDRIVE CONNECTED" : "&#9729; CONNECT ONEDRIVE"}</button>
-      ${state.oneDriveAccount ? `<button id="migrate-btn">&#8593; MIGRATE PHOTOS</button>` : ""}
+      <button id="onedrive-btn">${oneDriveButtonLabel()}</button>
+      ${state.oneDriveAccount ? `<button id="migrate-btn">&#8593; ${pending ? pending + " PHOTO" + (pending===1?"":"S") + " WAITING — UPLOAD NOW" : "MIGRATE PHOTOS"}</button>` : ""}
     </div>
+    <div class="footer-note">${backupNote()}</div>
     <div style="position:fixed;bottom:4px;left:8px;font-size:9px;color:var(--muted);opacity:0.5;z-index:5;">v${APP_VERSION}</div>
   `;
 }
 
 function renderDetail() {
   const it = state.activeItem;
+  const idx = (it.photos && state.detailPhotoIdx < it.photos.length) ? state.detailPhotoIdx : 0;
+  const shown = it.photos && it.photos[idx];
   return `
     <div class="topbar">
       <button class="icon-btn" id="back-btn">&#8592;</button>
@@ -647,8 +982,8 @@ function renderDetail() {
         <button class="save-btn" id="edit-btn">Edit</button>
       </div>
     </div>
-    <div class="detail-photo" ${it.photos && it.photos[0] ? `id="detail-photo-zoom"` : ""}>${it.photos && it.photos[0] ? photoImgTag(it.photos[0]) : `<span style="color:var(--muted);font-size:36px;">&#128247;</span>`}</div>
-    ${it.photos && it.photos.length>1 ? `<div class="detail-thumbs">${it.photos.map(p=>photoImgTag(p)).join("")}</div>` : ""}
+    <div class="detail-photo" ${shown ? `id="detail-photo-zoom"` : ""}>${shown ? photoImgTag(shown) : `<span style="color:var(--muted);font-size:36px;">&#128247;</span>`}</div>
+    ${it.photos && it.photos.length>1 ? `<div class="detail-thumbs">${it.photos.map((p,i)=>photoImgTag(p, `data-thumb="${i}" class="${i===idx?'sel':''}"`)).join("")}</div>` : ""}
     <div class="detail-body">
       <div class="detail-cat">${esc(it.category)}${it.subcategory?` · ${esc(it.subcategory)}`:''}</div>
       <div class="detail-brand">${esc(it.brand || "Untitled item")}</div>
@@ -668,7 +1003,7 @@ function renderForm() {
   const catOptions = `<option value="">Select category</option>` + state.taxonomy.categories.map(c=>`<option value="${esc(c)}" ${f.category===c?'selected':''}>${esc(c)}</option>`).join("");
   const subOptions = `<option value="">Select type</option>` + state.taxonomy.subcategories.map(c=>`<option value="${esc(c)}" ${f.subcategory===c?'selected':''}>${esc(c)}</option>`).join("");
   const photosHtml = (f.photos||[]).map((p,i)=>`
-      <div class="photo-thumb">${photoImgTag(p)}<button class="rm" data-rmphoto="${i}">&times;</button></div>`).join("") + `<div class="photo-add" id="photo-add-btn">+</div><input type="file" id="photo-input" accept="image/*" multiple hidden />`;
+      <div class="photo-thumb">${photoImgTag(p)}<button class="rm" data-rmphoto="${i}" aria-label="Remove photo">&times;</button>${i===0 ? (f.photos.length>1 ? `<span class="covertag">Cover</span>` : "") : `<button class="cover" data-cover="${i}" aria-label="Make cover photo">&#9733;</button>`}</div>`).join("") + `<div class="photo-add" id="photo-add-btn">+</div><input type="file" id="photo-input" accept="image/*" multiple hidden />`;
   const fabricHtml = (f.fabric||[]).map((row,i)=>`
       <div class="fabric-row">
         <input type="text" placeholder="Material (e.g. Wool)" data-fabric-material="${i}" value="${esc(row.material)}" />
@@ -684,11 +1019,11 @@ function renderForm() {
       <button class="icon-btn" id="cancel-btn">&times;</button>
       <div style="display:flex;align-items:center;gap:10px;">
         <button class="theme-toggle" id="theme-toggle-form">${state.dark ? "&#9728;" : "&#9789;"}</button>
-        <button class="save-btn" id="save-btn">Save</button>
+        <button class="save-btn" id="save-btn" ${state.busyPhotos ? "disabled" : ""}>Save</button>
       </div>
     </div>
     <div class="formwrap">
-      <div class="field"><label>Photos</label><div class="photo-upload">${photosHtml}</div></div>
+      <div class="field"><label>Photos</label><div class="photo-upload">${photosHtml}</div>${state.busyPhotos ? `<div class="busy-note">Processing photo${state.busyPhotos>1?"s":""}… please wait before saving</div>` : ""}</div>
       <div class="field"><label>Category</label><select id="f-category">${catOptions}</select></div>
       ${f.category === "Sweaters" ? `<div class="field"><label>Sweater Type</label><select id="f-subcategory">${subOptions}</select></div>` : ""}
       <div class="field" style="position:relative;"><label>Brand</label>
@@ -709,16 +1044,24 @@ function toggleDark() {
   render();
 }
 
+function attachCardHandlers() {
+  document.querySelectorAll("[data-open]").forEach(el => el.onclick = () => {
+    state.activeItem = state.items.find(i => i.id === el.dataset.open);
+    state.detailPhotoIdx = 0;
+    state.restoreScroll = window.scrollY; // so Back returns to the same spot in the list
+    state.view = "detail"; render();
+  });
+}
+
 function attachHandlers() {
   if (state.view === "browse") {
     document.getElementById("theme-toggle").onclick = toggleDark;
-    document.getElementById("search-input").oninput = (e) => { state.query = e.target.value; render(); document.getElementById("search-input").focus(); document.getElementById("search-input").setSelectionRange(state.query.length, state.query.length); };
+    document.getElementById("search-input").oninput = (e) => { state.query = e.target.value; renderGridOnly(); };
+    const rc = document.getElementById("reconnect-btn");
+    if (rc) rc.onclick = reconnectOneDrive;
     document.getElementById("filter-category").onchange = (e) => { state.filterCategory = e.target.value; render(); };
     document.getElementById("filter-color").onchange = (e) => { state.filterColor = e.target.value; render(); };
-    document.querySelectorAll("[data-open]").forEach(el => el.onclick = () => {
-      state.activeItem = state.items.find(i => i.id === el.dataset.open);
-      state.view = "detail"; render();
-    });
+    attachCardHandlers();
     document.getElementById("add-btn").onclick = () => {
       state.editingId = null;
       state.activeItem = { id: uid(), category: "", subcategory: "", brand: "", size: "", colors: [], fabric: [], photos: [], createdAt: Date.now() };
@@ -728,17 +1071,20 @@ function attachHandlers() {
     document.getElementById("import-btn").onclick = () => document.getElementById("import-file").click();
     document.getElementById("import-file").onchange = handleImport;
     document.getElementById("onedrive-btn").onclick = () => {
-      if (state.oneDriveAccount) {
-        testOneDriveConnection();
+      if (state.oneDriveAccount && state.needsReconnect) {
+        reconnectOneDrive();
+      } else if (state.oneDriveAccount) {
+        checkOneDrive(true);
       } else {
         connectOneDrive();
       }
     };
     const migrateBtn = document.getElementById("migrate-btn");
-    if (migrateBtn) migrateBtn.onclick = migrateAllPhotosToOneDrive;
+    if (migrateBtn) migrateBtn.onclick = () => runMigration(true);
   } else if (state.view === "detail") {
     document.getElementById("theme-toggle-detail").onclick = toggleDark;
     document.getElementById("back-btn").onclick = () => { state.view = "browse"; render(); };
+    document.querySelectorAll("[data-thumb]").forEach(el => el.onclick = () => { state.detailPhotoIdx = +el.dataset.thumb; render(); });
     const zoomEl = document.getElementById("detail-photo-zoom");
     if (zoomEl) {
       zoomEl.onclick = () => {
@@ -746,7 +1092,8 @@ function attachHandlers() {
         overlay.className = "zoom-overlay";
         const shownImg = zoomEl.querySelector("img");
         const src = shownImg && shownImg.src ? shownImg.src : "";
-        overlay.innerHTML = `<img src="${src}"/><button class="zoom-close">&times;</button>`;
+        if (!src) return; // photo hasn't loaded yet
+        overlay.innerHTML = `<img src="${esc(src)}"/><button class="zoom-close">&times;</button>`;
         overlay.onclick = () => overlay.remove();
         document.body.appendChild(overlay);
       };
@@ -754,11 +1101,22 @@ function attachHandlers() {
     const goEdit = () => { state.editingId = state.activeItem.id; state.activeItem = JSON.parse(JSON.stringify(state.activeItem)); state.view = "form"; render(); };
     document.getElementById("edit-btn").onclick = goEdit;
     document.getElementById("edit-btn2").onclick = goEdit;
-    document.getElementById("delete-btn").onclick = () => { deleteItem(state.activeItem.id); state.view = "browse"; render(); };
+    document.getElementById("delete-btn").onclick = () => {
+      if (!confirm("Delete this item" + (state.activeItem.brand ? " (" + state.activeItem.brand + ")" : "") + "?\n\nIts photos will also be removed from OneDrive. This can't be undone.")) return;
+      deleteItem(state.activeItem.id); state.view = "browse"; render();
+    };
   } else if (state.view === "form") {
     const f = state.activeItem;
     document.getElementById("theme-toggle-form").onclick = toggleDark;
-    document.getElementById("cancel-btn").onclick = () => { state.view = state.editingId ? "detail" : "browse"; render(); };
+    document.getElementById("cancel-btn").onclick = () => {
+      if (state.editingId) {
+        // Discard unsaved edits: show the item as it is actually stored.
+        const stored = state.items.find(i => i.id === state.editingId);
+        if (stored) state.activeItem = stored;
+        state.view = "detail";
+      } else state.view = "browse";
+      render();
+    };
     document.getElementById("f-category").onchange = (e) => {
       f.category = e.target.value;
       if (f.category !== "Sweaters") f.subcategory = "";
@@ -798,21 +1156,31 @@ function attachHandlers() {
     document.querySelectorAll("[data-rmfabric]").forEach(el => el.onclick = () => { f.fabric.splice(+el.dataset.rmfabric,1); render(); });
     document.querySelectorAll("[data-fabric-material]").forEach(el => el.oninput = (e) => f.fabric[+el.dataset.fabricMaterial].material = e.target.value);
     document.querySelectorAll("[data-rmphoto]").forEach(el => el.onclick = () => { f.photos.splice(+el.dataset.rmphoto,1); render(); });
+    document.querySelectorAll("[data-cover]").forEach(el => el.onclick = () => { const [p] = f.photos.splice(+el.dataset.cover,1); f.photos.unshift(p); render(); });
     document.getElementById("photo-add-btn").onclick = () => document.getElementById("photo-input").click();
     document.getElementById("photo-input").onchange = async (e) => {
       const files = Array.from(e.target.files || []);
+      e.target.value = "";
       if (!files.length) return;
-      try {
-        const compressed = await Promise.all(files.map(file => compressImage(file, 900, 0.55)));
-        f.photos.push(...compressed);
+      state.busyPhotos += files.length;
+      render();
+      // One photo at a time keeps memory use low on the iPad.
+      for (const file of files) {
+        try {
+          f.photos.push(await compressImage(file, PHOTO_MAX_DIM, PHOTO_QUALITY));
+        } catch (err) {
+          alert("Could not process \"" + (file.name || "that photo") + "\". Try a JPEG or PNG.");
+        }
+        state.busyPhotos--;
         render();
-      } catch (err) {
-        alert("Could not process that photo: " + (err && err.message ? err.message : "unknown error") + ". Try JPEG or PNG.");
       }
     };
     document.getElementById("save-btn").onclick = () => {
-      saveItem(f);
-      state.activeItem = f;
+      if (state.busyPhotos) { showToast("Still processing photos…"); return; }
+      if (!f.category) { showToast("Choose a category first"); return; }
+      if (!saveItem(f)) return;
+      state.activeItem = state.items.find(i => i.id === f.id) || f;
+      state.detailPhotoIdx = 0;
       state.view = "detail";
       render();
     };
@@ -820,35 +1188,54 @@ function attachHandlers() {
 }
 
 function exportData() {
-  const payload = { exportedAt: new Date().toISOString(), itemCount: state.items.length, taxonomy: state.taxonomy, items: state.items };
+  const payload = { exportedAt: new Date().toISOString(), schemaVersion: SCHEMA_VERSION, itemCount: state.items.length, taxonomy: state.taxonomy, items: state.items };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   const stamp = new Date().toISOString().slice(0,10);
   a.href = url; a.download = `closet-case-backup-${stamp}.json`;
   document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
   showToast("Backup downloaded");
+}
+
+// Merges a backup into this device. A newer copy already on the device is never
+// overwritten by an older one from the file. Returns counts.
+function applyImport(parsed) {
+  const incoming = (Array.isArray(parsed.items) ? parsed.items : []).map(normalizeItem).filter(Boolean);
+  let imported = 0, keptNewer = 0, failed = 0;
+  const byId = new Map(state.items.map(i => [i.id, i]));
+  incoming.forEach(it => {
+    migrateItemCategory(it);
+    const local = byId.get(it.id);
+    if (local && local.updatedAt && it.updatedAt && local.updatedAt > it.updatedAt) { keptNewer++; return; }
+    if (!store.set("item:" + it.id, JSON.stringify(it))) { failed++; return; }
+    byId.set(it.id, it);
+    imported++;
+  });
+  state.items = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (parsed.taxonomy && typeof parsed.taxonomy === "object") state.taxonomy = mergeTaxonomy(parsed.taxonomy);
+  rebuildBrands();
+  saveTaxonomy();
+  if (imported) { scheduleBackup(); runMigration(false); }
+  return { imported, keptNewer, failed, total: incoming.length };
 }
 
 function handleImport(e) {
   const file = e.target.files[0];
+  e.target.value = "";
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
     try {
       const parsed = JSON.parse(reader.result);
-      const imported = Array.isArray(parsed.items) ? parsed.items : [];
-      if (!imported.length) { showToast("No items found in file"); return; }
-      imported.forEach(it => {
-        migrateItemCategory(it);
-        store.set("item:" + it.id, JSON.stringify(it));
-      });
-      if (parsed.taxonomy) { state.taxonomy = mergeTaxonomy(parsed.taxonomy); saveTaxonomy(); }
-      const byId = new Map(state.items.map(i => [i.id, i]));
-      imported.forEach(it => byId.set(it.id, it));
-      state.items = Array.from(byId.values()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-      showToast(`Imported ${imported.length} item(s)`);
+      if (!parsed || !Array.isArray(parsed.items) || !parsed.items.length) { showToast("No items found in file"); return; }
+      const r = applyImport(parsed);
+      const bits = [`Imported ${r.imported} item(s)`];
+      if (r.keptNewer) bits.push(`${r.keptNewer} kept (newer on this device)`);
+      if (r.failed) bits.push(`${r.failed} could not be saved`);
+      if (r.total < parsed.items.length) bits.push(`${parsed.items.length - r.total} unreadable skipped`);
+      showToast(bits.join(" · "));
       render();
     } catch { showToast("Could not read that file"); }
   };
@@ -858,6 +1245,15 @@ function handleImport(e) {
 loadAll();
 render();
 initOneDrive();
+
+// Back online: retry anything waiting (photo uploads, backup).
+window.addEventListener("online", () => {
+  if (state.oneDriveAccount && !state.needsReconnect) { runMigration(false); flushBackupIfDirty(); }
+});
+// Leaving the app: push any pending backup right away instead of waiting.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") flushBackupIfDirty();
+});
 </script>
 </body>
 </html>
