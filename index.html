@@ -111,7 +111,7 @@
 <div id="app"></div>
 <script src="msal-browser.min.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.19.0/lib/msal-browser.min.js';s.integrity='sha384-qs7M3Udxuqq/qWl4lNINBuEwFG4OHX8EPGXXvrX7lNDPbBe/2eqLs2kfPLjMlZJU';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
 <script>
-const APP_VERSION = "2026-11-29.1"; // bump this each time a new index.html is shipped, so we can confirm which build is live
+const APP_VERSION = "2026-12-20.2"; // bump this each time a new index.html is shipped, so we can confirm which build is live
 const COLORS = [
   { name: "Black", hex: "#1A1A1A" },
   { name: "White", hex: "#FFFFFF", border: true },
@@ -198,12 +198,13 @@ let state = {
   needsReconnect: false, // OneDrive sign-in expired; user must tap Reconnect
   oneDriveStatus: "", // "", "ok", "offline", "error"
   busyPhotos: 0, // photos currently being processed in the form
+  syncing: false,
   detailPhotoIdx: 0,
   restoreScroll: null,
 };
 const SCHEMA_VERSION = 2;
 const PHOTO_MAX_DIM = 2000;   // detail / zoom image, longest side
-const PHOTO_QUALITY = 0.75;
+const PHOTO_QUALITY = 1.0;
 const THUMB_MAX_DIM = 600;    // small grid image, longest side
 const THUMB_QUALITY = 0.7;
 
@@ -568,9 +569,8 @@ async function checkOneDrive(manual) {
     state.oneDriveStatus = "ok";
     if (manual) showToast("OneDrive connected");
     if (state.view !== "form") render();
-    await maybeRestoreFromOneDrive();
+    await syncNow(false);
     runMigration(false);
-    flushBackupIfDirty();
   } catch (err) {
     console.error("OneDrive check failed:", err);
     state.oneDriveStatus = (!navigator.onLine || (err && err.message === "offline")) ? "offline" : "error";
@@ -580,75 +580,138 @@ async function checkOneDrive(manual) {
   }
 }
 
-// ---- Automatic backup & restore (one JSON file in the OneDrive folder) ----
+// ---- Two-device sync (one JSON file in the OneDrive folder) --------------
+// The file closet-case-backup-latest.json is both the backup and the meeting
+// point between devices. Every sync: (1) read it, (2) merge it into this device
+// (never discarding anything this device has), (3) write it back if this device
+// knows something the file doesn't. Items are matched by id; the newer edit
+// wins; deletions travel as "tombstones". A lost write is repaired by the next
+// sync, because each device always keeps what it has.
 const BACKUP_FILENAME = "closet-case-backup-latest.json";
-let backupTimer = null, backupRunning = false;
+let syncTimer = null, syncRunning = false, syncAgain = false, lastSyncAttempt = 0;
 
-function backupPayload(stripLocalPhotos) {
-  const items = state.items.map(it => stripLocalPhotos ? Object.assign({}, it, { photos: (it.photos || []).filter(p => !isPending(p)) }) : it);
-  return { exportedAt: new Date().toISOString(), schemaVersion: SCHEMA_VERSION, itemCount: items.length, taxonomy: state.taxonomy, items };
+function backupPayload() {
+  // Photos still waiting on this device can't be seen by other devices yet, so they are left out.
+  const items = state.items.map(it => Object.assign({}, it, { photos: (it.photos || []).filter(p => !isPending(p)) }));
+  return { exportedAt: new Date().toISOString(), schemaVersion: SCHEMA_VERSION, itemCount: items.length, taxonomy: state.taxonomy, items, deleted: getTombstones() };
 }
 
-function scheduleBackup() {
+function scheduleBackup() { // called after every change
   try { localStorage.setItem("backup-dirty", "1"); } catch (e) {}
   if (!state.oneDriveAccount) return;
-  clearTimeout(backupTimer);
-  backupTimer = setTimeout(runBackup, 3000);
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => syncNow(false), 3000);
 }
 
-async function runBackup() {
-  if (!state.oneDriveAccount || state.needsReconnect || !navigator.onLine) return;
-  // Never overwrite a good backup with an empty closet (e.g. right after Safari wiped the device).
-  if (!state.items.length) return;
-  if (backupRunning) { backupTimer = setTimeout(runBackup, 3000); return; }
-  backupRunning = true;
+// Merges a copy of the shared file into this device. Returns how many items changed here.
+function mergeRemote(remote) {
+  const tombs = getTombstones();
+  let changed = 0;
+  const rdel = (remote && remote.deleted && typeof remote.deleted === "object") ? remote.deleted : {};
+  Object.keys(rdel).forEach(id => { const ts = +rdel[id] || 0; if (!(tombs[id] >= ts)) tombs[id] = ts; });
+
+  // Items deleted elsewhere (and not edited here since) are removed here.
+  state.items = state.items.filter(it => {
+    const ts = tombs[it.id];
+    if (ts && ts >= (it.updatedAt || 0)) {
+      store.remove("item:" + it.id);
+      (it.photos || []).forEach(p => { if (p && typeof p === "object" && p.local) deleteLocalPhoto(p.local); });
+      changed++;
+      return false;
+    }
+    return true;
+  });
+
+  const byId = new Map(state.items.map(i => [i.id, i]));
+  (Array.isArray(remote && remote.items) ? remote.items : []).map(normalizeItem).filter(Boolean).forEach(rit => {
+    migrateItemCategory(rit);
+    const ts = tombs[rit.id];
+    if (ts && ts >= (rit.updatedAt || 0)) return;        // deleted after this version
+    if (ts) delete tombs[rit.id];                         // edited after the deletion: keep it
+    const local = byId.get(rit.id);
+    if (!local) { if (store.set("item:" + rit.id, JSON.stringify(rit))) { byId.set(rit.id, rit); changed++; } return; }
+    if ((local.photos || []).some(isPending)) return;     // this device still has un-uploaded photos for it: keep ours
+    if ((rit.updatedAt || 0) > (local.updatedAt || 0)) {
+      if (store.set("item:" + rit.id, JSON.stringify(rit))) { byId.set(rit.id, rit); changed++; }
+    }
+  });
+  state.items = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  setTombstones(tombs);
+  if (remote && remote.taxonomy && typeof remote.taxonomy === "object") state.taxonomy = mergeTaxonomy(remote.taxonomy);
+  rebuildBrands(); saveTaxonomy();
+  return changed;
+}
+
+// True if this device knows something the shared file doesn't.
+function remoteNeedsUpdate(remote) {
+  if (!remote) return state.items.length > 0 || Object.keys(getTombstones()).length > 0;
+  const rItems = new Map((Array.isArray(remote.items) ? remote.items : []).filter(i => i && i.id).map(i => [i.id, +i.updatedAt || 0]));
+  for (const it of state.items) { if (!rItems.has(it.id) || rItems.get(it.id) < (it.updatedAt || 0)) return true; }
+  const rdel = (remote.deleted && typeof remote.deleted === "object") ? remote.deleted : {};
+  const tombs = getTombstones();
+  for (const id of Object.keys(tombs)) { if (!(+rdel[id] >= tombs[id])) return true; }
+  return false;
+}
+
+async function fetchRemoteBackup(token) {
+  const meta = await fetch(
+    "https://graph.microsoft.com/v1.0/me/drive/root:/" + encodeURIComponent(ONEDRIVE_FOLDER_NAME) + "/" + encodeURIComponent(BACKUP_FILENAME) + "?select=@microsoft.graph.downloadUrl",
+    { headers: { Authorization: "Bearer " + token } }
+  );
+  if (meta.status === 404) return null; // no shared file yet
+  if (!meta.ok) throw new Error("Could not read sync file: " + (await describeGraphError(meta)));
+  const dl = (await meta.json())["@microsoft.graph.downloadUrl"];
+  if (!dl) throw new Error("Sync file has no download link");
+  const res = await fetch(dl);
+  if (!res.ok) throw new Error("Could not download sync file");
+  return res.json();
+}
+
+async function syncNow(manual) {
+  if (!state.oneDriveAccount) { if (manual) showToast("Connect OneDrive first"); return; }
+  if (state.needsReconnect) { if (manual) showToast("OneDrive sign-in expired — tap Reconnect"); return; }
+  if (!navigator.onLine) { if (manual) showToast("You're offline — will sync later"); return; }
+  if (syncRunning) { syncAgain = true; return; }
+  syncRunning = true; lastSyncAttempt = Date.now(); state.syncing = true;
+  if (state.view === "browse") render();
+  let ok = false;
   try {
     await ensureOneDriveFolder();
     const token = await getOneDriveToken();
-    const body = JSON.stringify(backupPayload(true));
-    const res = await fetch(
-      "https://graph.microsoft.com/v1.0/me/drive/root:/" + encodeURIComponent(ONEDRIVE_FOLDER_NAME) + "/" + encodeURIComponent(BACKUP_FILENAME) + ":/content",
-      { method: "PUT", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body }
-    );
-    if (!res.ok) throw new Error(await describeGraphError(res));
-    try { localStorage.removeItem("backup-dirty"); localStorage.setItem("last-backup", String(Date.now())); } catch (e) {}
-    if (state.view === "browse") render();
+    const remote = await fetchRemoteBackup(token);   // throws on any problem: we never write blind
+    const changed = remote ? mergeRemote(remote) : 0;
+    if (remoteNeedsUpdate(remote)) {
+      const res = await fetch(
+        "https://graph.microsoft.com/v1.0/me/drive/root:/" + encodeURIComponent(ONEDRIVE_FOLDER_NAME) + "/" + encodeURIComponent(BACKUP_FILENAME) + ":/content",
+        { method: "PUT", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(backupPayload()) }
+      );
+      if (!res.ok) throw new Error(await describeGraphError(res));
+    }
+    try { localStorage.removeItem("backup-dirty"); localStorage.setItem("last-sync", String(Date.now())); } catch (e) {}
+    ok = true;
+    if (changed) {
+      // keep whatever screen is open consistent with the merged data
+      if (state.view === "detail" && state.activeItem) {
+        const cur = state.items.find(i => i.id === state.activeItem.id);
+        if (cur) state.activeItem = cur; else state.view = "browse";
+      }
+      showToast("Synced — " + changed + " update" + (changed === 1 ? "" : "s") + " from OneDrive");
+    } else if (manual) showToast("Already up to date");
   } catch (err) {
-    console.error("Automatic backup failed:", err);
-  } finally { backupRunning = false; }
+    console.error("Sync failed:", err);
+    if (manual) showToast("Sync didn't finish — will retry");
+  } finally {
+    syncRunning = false; state.syncing = false;
+    if (state.view !== "form") render();
+    if (syncAgain) { syncAgain = false; clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(false), 1500); }
+  }
+  return ok;
 }
 
 function flushBackupIfDirty() {
   let dirty = false;
   try { dirty = localStorage.getItem("backup-dirty") === "1"; } catch (e) {}
-  if (dirty && state.items.length) { clearTimeout(backupTimer); runBackup(); }
-}
-
-let restoreOffered = false;
-async function maybeRestoreFromOneDrive() {
-  // Only when this device has NO items at all, and only once per launch.
-  if (state.items.length || restoreOffered) return;
-  restoreOffered = true;
-  try {
-    const token = await getOneDriveToken();
-    const meta = await fetch(
-      "https://graph.microsoft.com/v1.0/me/drive/root:/" + encodeURIComponent(ONEDRIVE_FOLDER_NAME) + "/" + encodeURIComponent(BACKUP_FILENAME) + "?select=@microsoft.graph.downloadUrl,lastModifiedDateTime",
-      { headers: { Authorization: "Bearer " + token } }
-    );
-    if (!meta.ok) return; // no backup yet — nothing to restore
-    const m = await meta.json();
-    const dl = m["@microsoft.graph.downloadUrl"];
-    if (!dl) return;
-    const parsed = await (await fetch(dl)).json();
-    const n = Array.isArray(parsed.items) ? parsed.items.length : 0;
-    if (!n) return;
-    const when = m.lastModifiedDateTime ? new Date(m.lastModifiedDateTime).toLocaleString() : "an earlier date";
-    if (confirm("This device has no closet items, but your OneDrive has an automatic backup of " + n + " item(s) from " + when + ".\n\nRestore it now?")) {
-      const result = applyImport(parsed);
-      showToast("Restored " + result.imported + " item(s) from OneDrive");
-      render();
-    }
-  } catch (err) { console.error("Restore check failed:", err); }
+  if (dirty) { clearTimeout(syncTimer); syncNow(false); }
 }
 
 async function testOneDriveConnection() { return checkOneDrive(true); }
@@ -778,8 +841,16 @@ function saveItem(item) {
   return true;
 }
 
+// Remembers which items were deleted (and when) so other devices delete them too
+// instead of bringing them back.
+function getTombstones() {
+  try { const t = JSON.parse(localStorage.getItem("tombstones") || "{}"); return (t && typeof t === "object") ? t : {}; } catch (e) { return {}; }
+}
+function setTombstones(t) { try { localStorage.setItem("tombstones", JSON.stringify(t)); } catch (e) { console.error("Could not save deletion record", e); } }
+
 function deleteItem(id) {
   const it = state.items.find(i => i.id === id);
+  const tombs = getTombstones(); tombs[id] = Date.now(); setTombstones(tombs);
   store.remove("item:" + id);
   state.items = state.items.filter(i => i.id !== id);
   rebuildBrands(); saveTaxonomy();
@@ -822,8 +893,18 @@ async function processPhoto(file) {
     ctx.fillStyle = "#FFFFFF"; // transparent areas become pure white
     ctx.fillRect(0, 0, fs.w, fs.h);
     ctx.drawImage(img, 0, 0, fs.w, fs.h);
-    let q = PHOTO_QUALITY, fullBlob = await canvasToBlob(full, q);
-    while (fullBlob.size > 3.5 * 1024 * 1024 && q > 0.4) { q -= 0.1; fullBlob = await canvasToBlob(full, q); } // OneDrive simple upload limit is 4 MB
+    // A JPEG that already fits (2000 px or smaller, under 3.5 MB) is kept byte-for-byte:
+    // no decode/re-save, so no further quality loss. Everything else is re-encoded once.
+    const isJpeg = file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name || "");
+    const passThrough = isJpeg && Math.max(img.naturalWidth, img.naturalHeight) <= PHOTO_MAX_DIM && file.size <= 3.5 * 1024 * 1024;
+    let fullBlob;
+    if (passThrough) {
+      fullBlob = file;
+    } else {
+      let q = PHOTO_QUALITY;
+      fullBlob = await canvasToBlob(full, q);
+      while (fullBlob.size > 3.5 * 1024 * 1024 && q > 0.4) { q -= 0.1; fullBlob = await canvasToBlob(full, q); } // OneDrive simple upload limit is 4 MB
+    }
     const ts = scaledSize(fs.w, fs.h, THUMB_MAX_DIM);
     const th = document.createElement("canvas");
     th.width = ts.w; th.height = ts.h;
@@ -1064,10 +1145,10 @@ function gridHtml() {
 
 function backupNote() {
   let last = 0;
-  try { last = +localStorage.getItem("last-backup") || 0; } catch (e) {}
-  if (!state.oneDriveAccount) return "Tip: connect OneDrive to turn on automatic backup";
-  if (!last) return "Automatic OneDrive backup: waiting for first save";
-  return "Last automatic OneDrive backup: " + new Date(last).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  try { last = +localStorage.getItem("last-sync") || 0; } catch (e) {}
+  if (!state.oneDriveAccount) return "Tip: connect OneDrive to back up and sync your devices";
+  if (!last) return "OneDrive sync: waiting for first sync";
+  return "Last synced with OneDrive: " + new Date(last).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
 function oneDriveButtonLabel() {
@@ -1108,6 +1189,7 @@ function renderBrowse() {
       <button id="import-btn">&#8679; IMPORT</button>
       <input type="file" id="import-file" accept="application/json" hidden />
       <button id="onedrive-btn">${oneDriveButtonLabel()}</button>
+      ${state.oneDriveAccount ? `<button id="sync-btn">${state.syncing ? "&#8635; SYNCING…" : "&#8635; SYNC NOW"}</button>` : ""}
       ${state.oneDriveAccount ? `<button id="migrate-btn">&#8593; ${pending ? pending + " PHOTO" + (pending===1?"":"S") + " WAITING — UPLOAD NOW" : "MIGRATE PHOTOS"}</button>` : ""}
     </div>
     <div class="footer-note">${backupNote()}</div>
@@ -1310,6 +1392,8 @@ function attachHandlers() {
     };
     const migrateBtn = document.getElementById("migrate-btn");
     if (migrateBtn) migrateBtn.onclick = () => runMigration(true);
+    const syncBtn = document.getElementById("sync-btn");
+    if (syncBtn) syncBtn.onclick = () => syncNow(true);
   } else if (state.view === "detail") {
     document.getElementById("theme-toggle-detail").onclick = toggleDark;
     document.getElementById("back-btn").onclick = () => { state.view = "browse"; render(); };
@@ -1438,6 +1522,8 @@ function applyImport(parsed) {
   incoming.forEach(it => {
     migrateItemCategory(it);
     const local = byId.get(it.id);
+    const delTs = getTombstones()[it.id];
+    if (delTs && delTs >= (it.updatedAt || 0)) { keptNewer++; return; } // deleted on this device after that backup
     if (local && local.updatedAt && it.updatedAt && local.updatedAt > it.updatedAt) { keptNewer++; return; }
     if (!store.set("item:" + it.id, JSON.stringify(it))) { failed++; return; }
     byId.set(it.id, it);
@@ -1480,11 +1566,13 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 
 // Back online: retry anything waiting (photo uploads, backup).
 window.addEventListener("online", () => {
-  if (state.oneDriveAccount && !state.needsReconnect) { runMigration(false); flushBackupIfDirty(); }
+  if (state.oneDriveAccount && !state.needsReconnect) { syncNow(false); runMigration(false); }
 });
-// Leaving the app: push any pending backup right away instead of waiting.
+// Leaving the app: push any pending change right away. Coming back: pick up
+// anything the other device added (at most once every 20 seconds).
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") flushBackupIfDirty();
+  else if (state.oneDriveAccount && !state.needsReconnect && Date.now() - lastSyncAttempt > 20000) { syncNow(false); runMigration(false); }
 });
 </script>
 </body>
