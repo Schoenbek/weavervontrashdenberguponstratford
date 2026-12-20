@@ -39,9 +39,9 @@
   .filters select { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; background: transparent; border: 1px solid var(--line); border-radius: 20px; padding: 7px 12px; color: var(--ink); flex-shrink: 0; font-family: inherit; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .card { background: var(--bg); cursor: pointer; display: flex; flex-direction: column; }
-  .card .photo { width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bg); padding: 12px 12px 0; }
+  .card .photo { width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #FFFFFF; padding: 12px 12px 12px; }
   .card .photo img { display: block; max-width: 100%; }
-  .card .photo .empty { color: var(--muted); opacity: 0.4; padding: 40px 0; }
+  .card .photo .empty { color: #8A8A8A; opacity: 0.4; padding: 40px 0; }
   .card .info { padding: 12px 14px 16px; }
   .card .cat { font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
   .card .brand { font-weight: 600; font-size: 14px; line-height: 1.25; margin-bottom: 8px; }
@@ -72,7 +72,7 @@
   .fabric-row button { background: none; border: none; color: var(--danger); padding: 10px; cursor: pointer; font-size: 15px; }
   .addlink { background: none; border: none; color: var(--accent); font-weight: 600; font-size: 13px; padding: 6px 0; cursor: pointer; }
   .photo-upload { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
-  .photo-thumb { position: relative; width: 84px; height: 84px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--line); }
+  .photo-thumb { position: relative; width: 84px; height: 84px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--line); background: #FFFFFF; }
   .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
   .photo-thumb .rm { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.65); border: none; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; font-size: 16px; }
   .photo-thumb .cover { position: absolute; bottom: 2px; left: 2px; background: rgba(0,0,0,0.65); border: none; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; font-size: 14px; }
@@ -82,13 +82,12 @@
   .icon-btn { background: none; border: 1px solid var(--line); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer; font-size: 16px; }
   .save-btn[disabled] { opacity: .45; }
   .save-btn { background: var(--accent); color: #fff; border: none; border-radius: 20px; padding: 9px 20px; font-weight: 600; font-size: 13.5px; cursor: pointer; font-family: inherit; }
-  .detail-photo { width: 100%; background: var(--bg); overflow: hidden; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 10px; cursor: zoom-in; }
-  .detail-photo img { max-width: 100%; max-height: 70vh; display: block; }
-  .zoom-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 100; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
-  .zoom-overlay img { max-width: 96vw; max-height: 96vh; object-fit: contain; }
-  .zoom-close { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.15); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; }
+  .detail-photo { width: 100%; background: #FFFFFF; overflow: hidden; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 10px; touch-action: pan-y; position: relative; }
+  .detail-photo.zoomed { touch-action: none; }
+  .detail-photo img { max-width: 100%; max-height: 70vh; display: block; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; will-change: transform; }
+  .zoom-hint { position: absolute; bottom: 6px; right: 10px; font-size: 10px; color: #8A8A8A; letter-spacing: .04em; pointer-events: none; }
   .detail-thumbs { display: flex; gap: 8px; padding: 12px 20px; overflow-x: auto; }
-  .detail-thumbs img { width: 54px; height: 54px; object-fit: cover; border: 1px solid var(--line); cursor: pointer; }
+  .detail-thumbs img { width: 54px; height: 54px; object-fit: cover; border: 1px solid var(--line); cursor: pointer; background: #FFFFFF; }
   .detail-thumbs img.sel { border: 2px solid var(--accent); }
   .detail-body { padding: 8px 20px 20px; }
   .detail-cat { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
@@ -112,7 +111,7 @@
 <div id="app"></div>
 <script src="msal-browser.min.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.19.0/lib/msal-browser.min.js';s.integrity='sha384-qs7M3Udxuqq/qWl4lNINBuEwFG4OHX8EPGXXvrX7lNDPbBe/2eqLs2kfPLjMlZJU';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
 <script>
-const APP_VERSION = "2026-11-28.1"; // bump this each time a new index.html is shipped, so we can confirm which build is live
+const APP_VERSION = "2026-11-29.1"; // bump this each time a new index.html is shipped, so we can confirm which build is live
 const COLORS = [
   { name: "Black", hex: "#1A1A1A" },
   { name: "White", hex: "#FFFFFF", border: true },
@@ -203,8 +202,10 @@ let state = {
   restoreScroll: null,
 };
 const SCHEMA_VERSION = 2;
-const PHOTO_MAX_DIM = 1200;
-const PHOTO_QUALITY = 0.65;
+const PHOTO_MAX_DIM = 2000;   // detail / zoom image, longest side
+const PHOTO_QUALITY = 0.75;
+const THUMB_MAX_DIM = 600;    // small grid image, longest side
+const THUMB_QUALITY = 0.7;
 
 // --- OneDrive connection (Stage 1: sign-in only) ---
 const MSAL_CONFIG = {
@@ -342,19 +343,35 @@ function dataUrlToBlob(dataUrl) {
   return new Blob([bytes], { type: mime });
 }
 
-async function uploadPhotoToOneDrive(dataUrl, filename) {
+async function uploadBlobToOneDrive(blob, filename) {
   await ensureOneDriveFolder();
   const token = await getOneDriveToken();
-  const blob = dataUrlToBlob(dataUrl);
   const path = ONEDRIVE_FOLDER_NAME + "/" + filename;
   const res = await fetch(
     "https://graph.microsoft.com/v1.0/me/drive/root:/" + path.split("/").map(encodeURIComponent).join("/") + ":/content",
     { method: "PUT", headers: { Authorization: "Bearer " + token, "Content-Type": blob.type || "image/jpeg" }, body: blob }
   );
   if (!res.ok) throw new Error("Upload failed: " + (await describeGraphError(res)));
-  const json = await res.json();
+  return res.json();
+}
+
+// Older photos that were kept on the device as plain text (single size).
+async function uploadPhotoToOneDrive(dataUrl, filename) {
+  const json = await uploadBlobToOneDrive(dataUrlToBlob(dataUrl), filename);
   const size = await imageSizeOf(dataUrl);
   return { oneDriveId: json.id, name: json.name, w: size.w, h: size.h };
+}
+
+// New photos waiting in IndexedDB: uploads the large image and the small grid image.
+async function uploadLocalPhoto(entry, baseName) {
+  const full = await idbGet(entry.local + ":full");
+  const thumb = await idbGet(entry.local + ":thumb");
+  if (!full || !thumb) { const e = new Error("local photo data missing"); e.code = "missing"; throw e; }
+  const fj = await uploadBlobToOneDrive(full, baseName + ".jpg");
+  let tj;
+  try { tj = await uploadBlobToOneDrive(thumb, baseName + "-t.jpg"); }
+  catch (err) { deleteOneDrivePhotoById(fj.id); throw err; }
+  return { oneDriveId: fj.id, name: fj.name, w: entry.w, h: entry.h, thumbId: tj.id, thumbName: tj.name, tw: entry.tw, th: entry.th };
 }
 
 function imageSizeOf(dataUrl) {
@@ -366,7 +383,7 @@ function imageSizeOf(dataUrl) {
   });
 }
 
-async function deleteOneDrivePhoto(oneDriveId) {
+async function deleteOneDrivePhotoById(oneDriveId) {
   // Best effort. OneDrive keeps deleted files in its Recycle Bin for a while.
   try {
     const token = await getOneDriveToken();
@@ -375,6 +392,12 @@ async function deleteOneDrivePhoto(oneDriveId) {
     });
     downloadUrlCache.delete(oneDriveId);
   } catch (err) { console.error("Could not delete OneDrive photo:", err); }
+}
+// Removes a photo's large and small copies from OneDrive.
+function deleteOneDrivePhoto(entry) {
+  if (!entry || typeof entry !== "object") return;
+  if (entry.oneDriveId) deleteOneDrivePhotoById(entry.oneDriveId);
+  if (entry.thumbId) deleteOneDrivePhotoById(entry.thumbId);
 }
 
 const downloadUrlCache = new Map(); // oneDriveId -> { url, expires }
@@ -417,6 +440,65 @@ async function getOneDriveDownloadUrl(oneDriveId) {
   return url;
 }
 
+// ---- On-device photo store (IndexedDB) -----------------------------------
+// New photos wait here as image files until they are uploaded to OneDrive.
+// IndexedDB holds far more than localStorage, so a delayed upload can't fill
+// the device. Each photo has two files: "<id>:full" and "<id>:thumb".
+let idbPromise = null;
+function idb() {
+  if (idbPromise) return idbPromise;
+  idbPromise = new Promise((resolve, reject) => {
+    try {
+      const req = indexedDB.open("closet-case-photos", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("blobs");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    } catch (e) { reject(e); }
+  });
+  idbPromise.catch(() => { idbPromise = null; });
+  return idbPromise;
+}
+async function idbRun(mode, fn) {
+  const db = await idb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("blobs", mode);
+    const r = fn(tx.objectStore("blobs"));
+    tx.oncomplete = () => resolve(r && r.result);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+const idbPut = (key, blob) => idbRun("readwrite", st => st.put(blob, key));
+const idbGet = (key) => idbRun("readonly", st => st.get(key));
+const idbDel = (key) => idbRun("readwrite", st => { st.delete(key); });
+const idbKeys = () => idbRun("readonly", st => st.getAllKeys());
+const localUrlCache = new Map(); // key -> object URL
+
+async function deleteLocalPhoto(localId) {
+  try {
+    await idbDel(localId + ":full"); await idbDel(localId + ":thumb");
+    [":full", ":thumb"].forEach(v => { const u = localUrlCache.get(localId + v); if (u) { URL.revokeObjectURL(u); localUrlCache.delete(localId + v); } });
+  } catch (e) { console.error("Could not delete local photo", e); }
+}
+
+// Removes photos nobody refers to (e.g. added in a form that was then cancelled).
+async function cleanUpLocalPhotos() {
+  try {
+    const used = new Set();
+    state.items.forEach(it => (it.photos || []).forEach(p => { if (p && typeof p === "object" && p.local) used.add(p.local); }));
+    const keys = await idbKeys();
+    const ids = new Set((keys || []).map(k => String(k).split(":")[0]));
+    for (const id of ids) if (!used.has(id)) await deleteLocalPhoto(id);
+  } catch (e) { /* IndexedDB unavailable — nothing to clean */ }
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob);
+  });
+}
+
 // ---- Photo upload queue -------------------------------------------------
 // Photos are first kept on the device as base64 text, then uploaded to OneDrive
 // by ONE worker at a time. The worker always re-reads the current item before it
@@ -424,9 +506,11 @@ async function getOneDriveDownloadUrl(oneDriveId) {
 // and a photo whose upload fails stays safely on the device and is retried later.
 let migrating = false, migrateAgain = false;
 
+const isPending = p => typeof p === "string" || (p && typeof p === "object" && !!p.local && !p.oneDriveId);
+const pendingKey = p => typeof p === "string" ? p : p.local;
 function pendingPhotoCount() {
   let n = 0;
-  state.items.forEach(it => (it.photos || []).forEach(p => { if (typeof p === "string") n++; }));
+  state.items.forEach(it => (it.photos || []).forEach(p => { if (isPending(p)) n++; }));
   return n;
 }
 
@@ -440,22 +524,30 @@ async function runMigration(manual) {
   try {
     do {
       migrateAgain = false;
-      const ids = state.items.filter(it => (it.photos || []).some(p => typeof p === "string")).map(it => it.id);
+      const ids = state.items.filter(it => (it.photos || []).some(isPending)).map(it => it.id);
       for (const id of ids) {
         const snapshot = state.items.find(i => i.id === id);
         if (!snapshot) continue;
-        const originals = snapshot.photos.filter(p => typeof p === "string");
+        const originals = snapshot.photos.filter(isPending);
         for (let n = 0; n < originals.length; n++) {
           const p = originals[n];
+          const key = pendingKey(p);
           try {
-            const ref = await uploadPhotoToOneDrive(p, id + "-" + Date.now() + "-" + n + ".jpg");
+            const base = id + "-" + Date.now() + "-" + n;
+            const ref = typeof p === "string" ? await uploadPhotoToOneDrive(p, base + ".jpg") : await uploadLocalPhoto(p, base);
             const cur = state.items.find(i => i.id === id);
-            const idx = cur ? cur.photos.indexOf(p) : -1;
-            if (idx < 0) { deleteOneDrivePhoto(ref.oneDriveId); continue; } // item or photo removed meanwhile
+            const idx = cur ? cur.photos.findIndex(q => isPending(q) && pendingKey(q) === key) : -1;
+            if (idx < 0) { deleteOneDrivePhoto(ref); continue; } // item or photo removed meanwhile
             cur.photos[idx] = ref;
             persistItem(cur);
+            if (typeof p !== "string") deleteLocalPhoto(p.local);
             done++;
           } catch (err) {
+            if (err && err.code === "missing") { // device copy is gone; drop the empty reference
+              const cur = state.items.find(i => i.id === id);
+              if (cur) { cur.photos = cur.photos.filter(q => !(isPending(q) && pendingKey(q) === key)); persistItem(cur); }
+              continue;
+            }
             failed++;
             console.error("Photo upload failed, keeping local copy:", err);
             if (state.needsReconnect || !navigator.onLine) { authProblem = true; break; }
@@ -493,7 +585,7 @@ const BACKUP_FILENAME = "closet-case-backup-latest.json";
 let backupTimer = null, backupRunning = false;
 
 function backupPayload(stripLocalPhotos) {
-  const items = state.items.map(it => stripLocalPhotos ? Object.assign({}, it, { photos: (it.photos || []).filter(p => typeof p !== "string") }) : it);
+  const items = state.items.map(it => stripLocalPhotos ? Object.assign({}, it, { photos: (it.photos || []).filter(p => !isPending(p)) }) : it);
   return { exportedAt: new Date().toISOString(), schemaVersion: SCHEMA_VERSION, itemCount: items.length, taxonomy: state.taxonomy, items };
 }
 
@@ -594,7 +686,7 @@ function normalizeItem(it) {
   it.size = typeof it.size === "string" ? it.size : "";
   it.colors = Array.isArray(it.colors) ? it.colors.filter(c => typeof c === "string") : [];
   it.fabric = Array.isArray(it.fabric) ? it.fabric.filter(f => f && typeof f === "object").map(f => ({ material: String(f.material || "") })) : [];
-  it.photos = Array.isArray(it.photos) ? it.photos.filter(p => (typeof p === "string" && p.indexOf("data:image/") === 0) || (p && typeof p === "object" && p.oneDriveId)) : [];
+  it.photos = Array.isArray(it.photos) ? it.photos.filter(p => (typeof p === "string" && p.indexOf("data:image/") === 0) || (p && typeof p === "object" && (p.oneDriveId || p.local))) : [];
   it.createdAt = Number(it.createdAt) || Date.now();
   it.updatedAt = Number(it.updatedAt) || 0;
   it.schemaVersion = SCHEMA_VERSION;
@@ -675,13 +767,13 @@ function saveItem(item) {
     if (existing) item.brand = existing.brand;
   }
   const prior = state.items.find(i => i.id === item.id);
-  const keptIds = new Set((item.photos || []).filter(p => typeof p !== "string").map(p => p.oneDriveId));
-  const removed = prior ? (prior.photos || []).filter(p => typeof p !== "string" && !keptIds.has(p.oneDriveId)) : [];
+  const keptKeys = new Set((item.photos || []).filter(p => p && typeof p === "object").map(p => p.oneDriveId || p.local));
+  const removed = prior ? (prior.photos || []).filter(p => p && typeof p === "object" && !keptKeys.has(p.oneDriveId || p.local)) : [];
 
   if (!persistItem(item)) return false; // storage failed — stay on the form, nothing lost
   rebuildBrands(); saveTaxonomy();
   showToast("Saved");
-  removed.forEach(p => deleteOneDrivePhoto(p.oneDriveId));
+  removed.forEach(p => { if (p.oneDriveId) deleteOneDrivePhoto(p); if (p.local) deleteLocalPhoto(p.local); });
   runMigration(false); // never blocks saving
   return true;
 }
@@ -691,7 +783,7 @@ function deleteItem(id) {
   store.remove("item:" + id);
   state.items = state.items.filter(i => i.id !== id);
   rebuildBrands(); saveTaxonomy();
-  if (it) (it.photos || []).filter(p => typeof p !== "string").forEach(p => deleteOneDrivePhoto(p.oneDriveId));
+  if (it) (it.photos || []).filter(p => p && typeof p === "object").forEach(p => { if (p.oneDriveId) deleteOneDrivePhoto(p); if (p.local) deleteLocalPhoto(p.local); });
   showToast("Deleted");
   scheduleBackup();
 }
@@ -706,29 +798,51 @@ function showToast(msg) {
   toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
 }
 
-function compressImage(file, maxDim, quality) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        let { width, height } = img;
-        if (width > height && width > maxDim) { height = Math.round(height * maxDim / width); width = maxDim; }
-        else if (height > maxDim) { width = Math.round(width * maxDim / height); height = maxDim; }
-        const canvas = document.createElement("canvas");
-        canvas.width = width; canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#FFFFFF"; // transparent areas become white instead of black
-        ctx.fillRect(0, 0, width, height);
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = reject;
-      img.src = e.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+function canvasToBlob(canvas, quality) {
+  return new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error("could not encode image")), "image/jpeg", quality));
+}
+
+function scaledSize(w, h, maxDim) {
+  if (w > h && w > maxDim) return { w: maxDim, h: Math.round(h * maxDim / w) };
+  if (h >= w && h > maxDim) return { w: Math.round(w * maxDim / h), h: maxDim };
+  return { w, h }; // never enlarged
+}
+
+// Makes the large (up to 2000 px) and small grid (up to 600 px) JPEGs for a
+// photo, on a pure white background, and keeps both on the device until they
+// are uploaded. Falls back to a single plain-text copy if IndexedDB is unavailable.
+async function processPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = url; });
+    const fs = scaledSize(img.naturalWidth, img.naturalHeight, PHOTO_MAX_DIM);
+    const full = document.createElement("canvas");
+    full.width = fs.w; full.height = fs.h;
+    const ctx = full.getContext("2d");
+    ctx.fillStyle = "#FFFFFF"; // transparent areas become pure white
+    ctx.fillRect(0, 0, fs.w, fs.h);
+    ctx.drawImage(img, 0, 0, fs.w, fs.h);
+    let q = PHOTO_QUALITY, fullBlob = await canvasToBlob(full, q);
+    while (fullBlob.size > 3.5 * 1024 * 1024 && q > 0.4) { q -= 0.1; fullBlob = await canvasToBlob(full, q); } // OneDrive simple upload limit is 4 MB
+    const ts = scaledSize(fs.w, fs.h, THUMB_MAX_DIM);
+    const th = document.createElement("canvas");
+    th.width = ts.w; th.height = ts.h;
+    const tctx = th.getContext("2d");
+    tctx.fillStyle = "#FFFFFF"; tctx.fillRect(0, 0, ts.w, ts.h);
+    tctx.drawImage(full, 0, 0, ts.w, ts.h);
+    const thumbBlob = await canvasToBlob(th, THUMB_QUALITY);
+    full.width = full.height = th.width = th.height = 0; // release canvas memory
+    const localId = uid();
+    try {
+      await idbPut(localId + ":full", fullBlob);
+      await idbPut(localId + ":thumb", thumbBlob);
+      return { local: localId, w: fs.w, h: fs.h, tw: ts.w, th: ts.h };
+    } catch (e) {
+      console.error("IndexedDB unavailable, keeping photo as text:", e);
+      await deleteLocalPhoto(localId);
+      return await blobToDataUrl(fullBlob);
+    }
+  } finally { URL.revokeObjectURL(url); }
 }
 
 function esc(s) { return (s || "").toString().replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -736,36 +850,67 @@ function esc(s) { return (s || "").toString().replace(/[&<>"']/g, c => ({"&":"&a
 // A photo entry is EITHER a plain base64 string (shows immediately) OR an
 // object { oneDriveId, name } (needs an async fetch — starts blank/transparent
 // and gets its real src filled in by resolveOneDrivePhotos() after render).
-function photoImgTag(entry, extraAttrs) {
+function photoImgTag(entry, extraAttrs, variant) {
   extraAttrs = extraAttrs || "";
+  variant = variant || "thumb"; // "thumb" for lists and thumbnails, "full" for the detail photo
   if (!entry) return "";
   if (typeof entry === "string") return entry.indexOf("data:image/") === 0 ? `<img src="${esc(entry)}" ${extraAttrs}/>` : "";
-  if (entry.oneDriveId) return `<img data-od-id="${esc(entry.oneDriveId)}" ${entry.w ? `data-w="${+entry.w}" data-h="${+entry.h}"` : ""} ${extraAttrs}/>`;
+  const fullDims = entry.w ? `data-fw="${+entry.w}" data-fh="${+entry.h}"` : "";
+  if (entry.oneDriveId) {
+    const useThumb = variant === "thumb" && entry.thumbId;
+    const id = useThumb ? entry.thumbId : entry.oneDriveId;
+    const w = useThumb ? entry.tw : entry.w, h = useThumb ? entry.th : entry.h;
+    return `<img data-od-id="${esc(id)}" ${w ? `data-w="${+w}" data-h="${+h}"` : ""} ${fullDims} ${extraAttrs}/>`;
+  }
+  if (entry.local) {
+    const w = variant === "thumb" ? entry.tw : entry.w, h = variant === "thumb" ? entry.th : entry.h;
+    return `<img data-local="${esc(entry.local)}:${variant === "thumb" ? "thumb" : "full"}" ${w ? `data-w="${+w}" data-h="${+h}"` : ""} ${fullDims} ${extraAttrs}/>`;
+  }
   return "";
+}
+
+async function resolveLocalPhotos(root) {
+  const imgs = Array.from(root.querySelectorAll("img[data-local]"));
+  await Promise.all(imgs.map(async (img) => {
+    const key = img.dataset.local;
+    try {
+      let url = localUrlCache.get(key);
+      if (!url) {
+        const blob = await idbGet(key);
+        if (!blob) return;
+        url = URL.createObjectURL(blob);
+        localUrlCache.set(key, url);
+      }
+      img.src = url;
+    } catch (err) { console.error("Could not read local photo:", err); }
+  }));
 }
 
 async function resolveOneDrivePhotos(root) {
   root = root || document;
+  const localDone = resolveLocalPhotos(root);
   const imgs = Array.from(root.querySelectorAll("img[data-od-id]"));
-  if (!imgs.length) return;
-  const fresh = id => { const c = downloadUrlCache.get(id); return c && c.expires > Date.now(); };
-  if (imgs.some(img => !fresh(img.dataset.odId))) {
-    try { await primeDownloadCache(); } catch (err) { /* fall back to one-by-one below */ }
-  }
-  await Promise.all(imgs.map(async (img) => {
-    const id = img.dataset.odId;
-    try {
-      img.src = await getOneDriveDownloadUrl(id);
-      img.onerror = () => { // link may have expired — fetch a fresh one once
-        if (img.dataset.retried) return;
-        img.dataset.retried = "1";
-        downloadUrlCache.delete(id);
-        getOneDriveDownloadUrl(id).then(u => { img.src = u; }).catch(() => {});
-      };
-    } catch (err) {
-      console.error("Could not load OneDrive photo:", err);
+  if (imgs.length) {
+    const fresh = id => { const c = downloadUrlCache.get(id); return c && c.expires > Date.now(); };
+    if (imgs.some(img => !fresh(img.dataset.odId))) {
+      try { await primeDownloadCache(); } catch (err) { /* fall back to one-by-one below */ }
     }
-  }));
+    await Promise.all(imgs.map(async (img) => {
+      const id = img.dataset.odId;
+      try {
+        img.src = await getOneDriveDownloadUrl(id);
+        img.onerror = () => { // link may have expired — fetch a fresh one once
+          if (img.dataset.retried) return;
+          img.dataset.retried = "1";
+          downloadUrlCache.delete(id);
+          getOneDriveDownloadUrl(id).then(u => { img.src = u; }).catch(() => {});
+        };
+      } catch (err) {
+        console.error("Could not load OneDrive photo:", err);
+      }
+    }));
+  }
+  await localDone;
 }
 
 function swatchHtml(name, size) {
@@ -839,7 +984,7 @@ function matchGridRowHeights() {
   // True size of a photo: from the loaded image, or the size saved with it.
   const dims = img => {
     if (!img) return null;
-    const w = img.naturalWidth || +img.dataset.w || 0, h = img.naturalHeight || +img.dataset.h || 0;
+    const w = +img.dataset.fw || img.naturalWidth || +img.dataset.w || 0, h = +img.dataset.fh || img.naturalHeight || +img.dataset.h || 0;
     return (w > 0 && h > 0) ? { w, h } : null;
   };
   const loaders = cardImgs.map(img => (img && img.src && !img.complete)
@@ -982,7 +1127,7 @@ function renderDetail() {
         <button class="save-btn" id="edit-btn">Edit</button>
       </div>
     </div>
-    <div class="detail-photo" ${shown ? `id="detail-photo-zoom"` : ""}>${shown ? photoImgTag(shown) : `<span style="color:var(--muted);font-size:36px;">&#128247;</span>`}</div>
+    <div class="detail-photo" ${shown ? `id="detail-photo-zoom"` : ""}>${shown ? photoImgTag(shown, "", "full") + `<span class="zoom-hint" id="zoom-hint">pinch or double-tap to zoom</span>` : `<span style="color:#8A8A8A;font-size:36px;">&#128247;</span>`}</div>
     ${it.photos && it.photos.length>1 ? `<div class="detail-thumbs">${it.photos.map((p,i)=>photoImgTag(p, `data-thumb="${i}" class="${i===idx?'sel':''}"`)).join("")}</div>` : ""}
     <div class="detail-body">
       <div class="detail-cat">${esc(it.category)}${it.subcategory?` · ${esc(it.subcategory)}`:''}</div>
@@ -1044,6 +1189,90 @@ function toggleDark() {
   render();
 }
 
+// Pinch / drag / double-tap zoom inside the photo frame. One finger scrolls the
+// page normally until you have zoomed in; then it drags the photo instead.
+function attachPinchZoom(frame) {
+  const img = frame.querySelector("img");
+  if (!img) return;
+  const MAX = 4;
+  let s = 1, tx = 0, ty = 0;
+  let pinch = null, pan = null, lastTap = 0, lastTouchAt = 0, moved = false;
+  const hint = document.getElementById("zoom-hint");
+
+  const center = () => { const r = frame.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  const clampPan = () => {
+    const mx = Math.max(0, (img.offsetWidth * s - frame.clientWidth) / 2);
+    const my = Math.max(0, (img.offsetHeight * s - frame.clientHeight) / 2);
+    tx = Math.min(mx, Math.max(-mx, tx)); ty = Math.min(my, Math.max(-my, ty));
+  };
+  const apply = () => {
+    if (s <= 1.001) { s = 1; tx = 0; ty = 0; }
+    clampPan();
+    img.style.transform = s === 1 ? "" : `translate(${tx}px, ${ty}px) scale(${s})`;
+    frame.classList.toggle("zoomed", s > 1);
+    if (hint && s > 1) hint.style.display = "none";
+  };
+  const zoomAt = (px, py, newS) => { // keep the point under (px,py) fixed
+    const c = center(); const ox = px - c.x, oy = py - c.y;
+    const k = newS / s;
+    tx = ox - (ox - tx) * k; ty = oy - (oy - ty) * k; s = newS; apply();
+  };
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const mid = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+
+  frame.addEventListener("touchstart", e => {
+    lastTouchAt = Date.now(); moved = false;
+    if (e.touches.length === 2) {
+      const m = mid(e.touches), c = center();
+      pinch = { d: dist(e.touches), s0: s, px: (m.x - c.x - tx) / s, py: (m.y - c.y - ty) / s };
+      pan = null;
+    } else if (e.touches.length === 1) {
+      pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx0: tx, ty0: ty };
+    }
+  }, { passive: true });
+
+  frame.addEventListener("touchmove", e => {
+    if (pinch && e.touches.length === 2) {
+      e.preventDefault(); moved = true;
+      const m = mid(e.touches), c = center();
+      const ns = Math.min(MAX, Math.max(1, pinch.s0 * dist(e.touches) / pinch.d));
+      s = ns; tx = (m.x - c.x) - pinch.px * ns; ty = (m.y - c.y) - pinch.py * ns;
+      apply();
+    } else if (pan && e.touches.length === 1 && s > 1) {
+      e.preventDefault(); moved = true;
+      tx = pan.tx0 + (e.touches[0].clientX - pan.x); ty = pan.ty0 + (e.touches[0].clientY - pan.y);
+      apply();
+    } else if (pan) {
+      const dx = Math.abs(e.touches[0].clientX - pan.x), dy = Math.abs(e.touches[0].clientY - pan.y);
+      if (dx > 8 || dy > 8) moved = true;
+    }
+  }, { passive: false });
+
+  frame.addEventListener("touchend", e => {
+    lastTouchAt = Date.now();
+    if (e.touches.length === 0) {
+      if (!moved && e.changedTouches.length === 1 && !pinch) {
+        const now = Date.now(), t = e.changedTouches[0];
+        if (now - lastTap < 320) { // double-tap: zoom in or reset
+          if (s > 1) { s = 1; apply(); } else zoomAt(t.clientX, t.clientY, 2.5);
+          lastTap = 0;
+        } else lastTap = now;
+      }
+      pinch = null; pan = null; apply();
+    } else if (e.touches.length === 1) { // one finger lifted: continue dragging with the other
+      pinch = null;
+      pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx0: tx, ty0: ty };
+    }
+  }, { passive: true });
+  frame.addEventListener("touchcancel", () => { pinch = null; pan = null; });
+
+  // Mouse / trackpad (desktop): double-click toggles zoom.
+  frame.addEventListener("dblclick", e => {
+    if (Date.now() - lastTouchAt < 600) return; // already handled as a touch double-tap
+    if (s > 1) { s = 1; apply(); } else zoomAt(e.clientX, e.clientY, 2.5);
+  });
+}
+
 function attachCardHandlers() {
   document.querySelectorAll("[data-open]").forEach(el => el.onclick = () => {
     state.activeItem = state.items.find(i => i.id === el.dataset.open);
@@ -1086,18 +1315,7 @@ function attachHandlers() {
     document.getElementById("back-btn").onclick = () => { state.view = "browse"; render(); };
     document.querySelectorAll("[data-thumb]").forEach(el => el.onclick = () => { state.detailPhotoIdx = +el.dataset.thumb; render(); });
     const zoomEl = document.getElementById("detail-photo-zoom");
-    if (zoomEl) {
-      zoomEl.onclick = () => {
-        const overlay = document.createElement("div");
-        overlay.className = "zoom-overlay";
-        const shownImg = zoomEl.querySelector("img");
-        const src = shownImg && shownImg.src ? shownImg.src : "";
-        if (!src) return; // photo hasn't loaded yet
-        overlay.innerHTML = `<img src="${esc(src)}"/><button class="zoom-close">&times;</button>`;
-        overlay.onclick = () => overlay.remove();
-        document.body.appendChild(overlay);
-      };
-    }
+    if (zoomEl) attachPinchZoom(zoomEl);
     const goEdit = () => { state.editingId = state.activeItem.id; state.activeItem = JSON.parse(JSON.stringify(state.activeItem)); state.view = "form"; render(); };
     document.getElementById("edit-btn").onclick = goEdit;
     document.getElementById("edit-btn2").onclick = goEdit;
@@ -1167,7 +1385,7 @@ function attachHandlers() {
       // One photo at a time keeps memory use low on the iPad.
       for (const file of files) {
         try {
-          f.photos.push(await compressImage(file, PHOTO_MAX_DIM, PHOTO_QUALITY));
+          f.photos.push(await processPhoto(file));
         } catch (err) {
           alert("Could not process \"" + (file.name || "that photo") + "\". Try a JPEG or PNG.");
         }
@@ -1187,8 +1405,20 @@ function attachHandlers() {
   }
 }
 
-function exportData() {
-  const payload = { exportedAt: new Date().toISOString(), schemaVersion: SCHEMA_VERSION, itemCount: state.items.length, taxonomy: state.taxonomy, items: state.items };
+async function exportData() {
+  showToast("Preparing backup…");
+  // Photos still waiting on this device are embedded in the file so nothing is lost.
+  const items = [];
+  for (const it of state.items) {
+    const photos = [];
+    for (const p of (it.photos || [])) {
+      if (p && typeof p === "object" && p.local && !p.oneDriveId) {
+        try { const b = await idbGet(p.local + ":full"); if (b) photos.push(await blobToDataUrl(b)); } catch (e) { console.error(e); }
+      } else photos.push(p);
+    }
+    items.push(Object.assign({}, it, { photos }));
+  }
+  const payload = { exportedAt: new Date().toISOString(), schemaVersion: SCHEMA_VERSION, itemCount: items.length, taxonomy: state.taxonomy, items };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1245,6 +1475,8 @@ function handleImport(e) {
 loadAll();
 render();
 initOneDrive();
+cleanUpLocalPhotos();
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
 // Back online: retry anything waiting (photo uploads, backup).
 window.addEventListener("online", () => {
