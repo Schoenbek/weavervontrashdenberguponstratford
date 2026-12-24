@@ -16,13 +16,13 @@
   body {
     color-scheme: light;
     --bg: #FFFFFF; --surface: #FFFFFF; --ink: #2B2B2B; --muted: #6B6B6B;
-    --line: #E5E5E5; --accent: #3B5998; --danger: #B5603E;
+    --line: #E5E5E5; --accent: #2B2B2B; --danger: #B5603E;
     background: var(--bg); min-height: 100vh; color: var(--ink);
     font-family: 'Inter', -apple-system, sans-serif; font-size: 15px;
   }
   body.dark {
     color-scheme: dark;
-    --bg: #000000; --surface: #000000; --ink: #FFFFFF; --muted: #8A8A8A; --line: #262626;
+    --bg: #000000; --surface: #000000; --ink: #FFFFFF; --muted: #8A8A8A; --line: #262626; --accent: #FFFFFF;
   }
   #app { max-width: 480px; margin: 0 auto; position: relative; padding-bottom: 30px; min-height: 100vh; background: var(--bg); }
   .header { padding: 26px 20px 18px; padding-top: max(46px, calc(env(safe-area-inset-top) + 20px)); display: flex; align-items: baseline; justify-content: space-between; }
@@ -30,7 +30,7 @@
   .header-right { display: flex; align-items: center; gap: 12px; }
   .count { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .theme-toggle { background: none; border: 1px solid var(--line); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer; }
-  .add-header-btn { background: var(--accent); border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; font-size: 20px; line-height: 1; }
+  .add-header-btn { background: var(--accent); border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: var(--bg); cursor: pointer; font-size: 20px; line-height: 1; }
   .warning-banner { margin: 0 20px 14px; padding: 10px 14px; border: 1px solid var(--danger); border-radius: 10px; font-size: 12px; color: var(--danger); line-height: 1.4; }
   .searchbar { margin: 0 20px 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding: 8px 2px; }
   .searchbar input { border: none; outline: none; background: transparent; flex: 1; font-size: 16px; color: var(--ink); font-family: inherit; }
@@ -65,7 +65,7 @@
   .field input:focus, .field select:focus { outline: none; border-bottom: 1.5px solid var(--accent); }
   .color-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .color-opt { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: transparent; border-radius: 20px; padding: 8px 10px; font-size: 12px; cursor: pointer; }
-  .color-opt.selected { border-color: var(--accent); font-weight: 600; }
+  .color-opt.selected { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); font-weight: 600; }
   .fabric-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
   .fabric-row input[type="text"] { flex: 2; }
   .fabric-row input[type="number"] { flex: 1; }
@@ -78,10 +78,14 @@
   .photo-thumb .cover { position: absolute; bottom: 2px; left: 2px; background: rgba(0,0,0,0.65); border: none; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; font-size: 14px; }
   .photo-thumb .covertag { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); color: #fff; font-size: 9px; letter-spacing: .08em; text-align: center; padding: 3px 0; text-transform: uppercase; }
   .photo-add { width: 84px; height: 84px; border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--muted); cursor: pointer; font-size: 22px; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px; padding-top: max(20px, calc(env(safe-area-inset-top) + 14px)); }
   .icon-btn { background: none; border: 1px solid var(--line); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer; font-size: 16px; }
   .save-btn[disabled] { opacity: .45; }
-  .save-btn { background: var(--accent); color: #fff; border: none; border-radius: 20px; padding: 9px 20px; font-weight: 600; font-size: 13.5px; cursor: pointer; font-family: inherit; }
+  .save-btn { background: var(--ink); color: var(--bg); border: none; border-radius: 20px; padding: 9px 20px; font-weight: 600; font-size: 13.5px; cursor: pointer; font-family: inherit; }
+  .form-actions { display: flex; gap: 12px; margin: 34px 0 0; padding-bottom: calc(env(safe-area-inset-bottom) + 50px); }
+  .form-actions button { flex: 1; border-radius: 26px; padding: 15px 10px; font-weight: 600; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .form-actions .cancel { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .form-actions .save-btn { border: 1px solid var(--ink); }
   .detail-photo { width: 100%; background: #FFFFFF; overflow: hidden; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 10px; touch-action: pan-y; position: relative; }
   .detail-photo.zoomed { touch-action: none; }
   .detail-photo img { max-width: 100%; max-height: 70vh; display: block; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; will-change: transform; }
@@ -102,7 +106,7 @@
   .footer-menu { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; padding: 10px 20px 4px; }
   .footer-note { text-align: center; font-size: 10px; color: var(--muted); padding: 2px 20px 14px; letter-spacing: .03em; }
   .reconnect-banner { margin: 0 20px 14px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 10px; font-size: 12px; line-height: 1.4; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-  .reconnect-banner button { background: var(--accent); color: #fff; border: none; border-radius: 16px; padding: 8px 14px; font-weight: 600; font-size: 12px; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+  .reconnect-banner button { background: var(--accent); color: var(--bg); border: none; border-radius: 16px; padding: 8px 14px; font-weight: 600; font-size: 12px; cursor: pointer; font-family: inherit; flex-shrink: 0; }
   .busy-note { font-size: 11px; color: var(--muted); padding-top: 6px; }
   .footer-menu button { background: none; border: none; color: var(--muted); font-size: 10.5px; letter-spacing: 0.06em; cursor: pointer; font-family: inherit; padding: 8px 2px; }
 </style>
@@ -111,7 +115,7 @@
 <div id="app"></div>
 <script src="msal-browser.min.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.19.0/lib/msal-browser.min.js';s.integrity='sha384-qs7M3Udxuqq/qWl4lNINBuEwFG4OHX8EPGXXvrX7lNDPbBe/2eqLs2kfPLjMlZJU';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
 <script>
-const APP_VERSION = "2026-12-20.2"; // bump this each time a new index.html is shipped, so we can confirm which build is live
+const APP_VERSION = "2026-12-24.2"; // bump this each time a new index.html is shipped, so we can confirm which build is live
 const COLORS = [
   { name: "Black", hex: "#1A1A1A" },
   { name: "White", hex: "#FFFFFF", border: true },
@@ -1193,7 +1197,7 @@ function renderBrowse() {
       ${state.oneDriveAccount ? `<button id="migrate-btn">&#8593; ${pending ? pending + " PHOTO" + (pending===1?"":"S") + " WAITING — UPLOAD NOW" : "MIGRATE PHOTOS"}</button>` : ""}
     </div>
     <div class="footer-note">${backupNote()}</div>
-    <div style="position:fixed;bottom:4px;left:8px;font-size:9px;color:var(--muted);opacity:0.5;z-index:5;">v${APP_VERSION}</div>
+    <div style="position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);left:max(18px, calc(env(safe-area-inset-left) + 14px));font-size:9px;color:var(--muted);opacity:0.6;z-index:5;pointer-events:none;">v${APP_VERSION}</div>
   `;
 }
 
@@ -1242,12 +1246,8 @@ function renderForm() {
       </div>`).join("");
 
   return `
-    <div class="topbar">
-      <button class="icon-btn" id="cancel-btn">&times;</button>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <button class="theme-toggle" id="theme-toggle-form">${state.dark ? "&#9728;" : "&#9789;"}</button>
-        <button class="save-btn" id="save-btn" ${state.busyPhotos ? "disabled" : ""}>Save</button>
-      </div>
+    <div class="topbar" style="justify-content:flex-end;">
+      <button class="theme-toggle" id="theme-toggle-form">${state.dark ? "&#9728;" : "&#9789;"}</button>
     </div>
     <div class="formwrap">
       <div class="field"><label>Photos</label><div class="photo-upload">${photosHtml}</div>${state.busyPhotos ? `<div class="busy-note">Processing photo${state.busyPhotos>1?"s":""}… please wait before saving</div>` : ""}</div>
@@ -1260,6 +1260,10 @@ function renderForm() {
       <div class="field"><label>Size</label><input type="text" id="f-size" value="${esc(f.size)}" placeholder="e.g. Large, EU 50, 42R" /></div>
       <div class="field"><label>Colors ${f.colors.length?`(${f.colors.length} selected)`:''}</label><div class="color-grid">${colorGrid}</div></div>
       <div class="field"><label>Fabric content</label><div id="fabric-rows">${fabricHtml}</div><button class="addlink" id="add-fabric">+ Add material</button></div>
+      <div class="form-actions">
+        <button class="cancel" id="cancel-btn">Cancel</button>
+        <button class="save-btn" id="save-btn" ${state.busyPhotos ? "disabled" : ""}>Save</button>
+      </div>
     </div>
   `;
 }
